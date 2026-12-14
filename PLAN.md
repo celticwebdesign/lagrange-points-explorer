@@ -10,10 +10,28 @@
   - `src/scene/`: Three.js scene, loaded only when needed, with clickable points, camera fly-to and a labelled schematic stretch.
   - `tests/`: 14 tests passing.
   - Run with `npm run dev`; test with `npm test`.
+- **Phase 2 (explainer and 2D fallbacks): done, 14 Dec 2026.**
+  - The "What is a Lagrange point?" page (`#learn`) has six steps:
+    1. Fixed vs. rotating view.
+    2. The landscape of gravity.
+    3. Dropping test particles.
+    4. Turning the Coriolis effect off.
+    5. The mass-ratio slider, with the 25× threshold.
+    6. A three-question self-check.
+  - A shared particle simulation (`src/sim/particles.ts`) drives both views. A status line describes what each particle does, so the animation is also available as text.
+  - Every 3D view has a 2D version: an SVG drawing for Explore and a canvas for the lesson. The header's "2D view" button switches between them. 2D is the default without WebGL or with reduced motion, and the choice is remembered.
+  - Landscape heights near the top are square-root stretched so the L3 dip and the L4/L5 hills are visible next to the deep wells. The lesson says so.
+  - On phones, the page scrolls and the stage stays pinned at the top, so it stays visible while you press buttons further down. Swipes on the stage turn the 3D view; swipes on the panel scroll the page.
+  - Keyboard focus stays on a button after pressing it, even though the panel redraws.
+  - 20 tests passing.
 - **Moved to later phases:**
   - Halo-orbit tests (§9): Phase 4.
-  - 2D fallback (a message only for now): Phase 2.
-  - Keyboard control of the 3D camera (the point buttons work by keyboard already): Phase 5.
+  - Keyboard control of the 3D camera (every lesson and point control is a keyboard-usable button already): Phase 5.
+  - True-scale vs. schematic toggle (§4, §7): Phase 4, alongside the halo-orbit viewer.
+  - The collapsed "go deeper" layer with equations and numbers (§1): Phases 3–4, as each topic gets one.
+  - The 2D views were only checked in Chromium (the browser pane). Check them in Safari and Firefox in Phase 5.
+  - Labels overlap around the small body on narrow screens: Phase 5.
+  - Testing the "done when" goal (a non-expert can explain why L4/L5 are stable) needs a real person to try the lesson.
 
 ## 1. Purpose and audience
 

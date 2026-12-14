@@ -1,143 +1,52 @@
-import type { PointName } from './physics/cr3bp';
-import { MASS_RATIO_ROUTH, massRatioFromMu } from './physics/cr3bp';
-import { SYSTEMS, SYSTEM_ORDER, type SystemId } from './physics/systems';
-import { buildLayout, type Layout, type PointInfo } from './scene/layout';
-import type { LagrangeScene } from './scene/scene';
+import { explorePage } from './pages/explore';
+import { learnPage } from './pages/learn';
+import { $, type Page } from './pages/page';
+import { initialViewMode, saveViewMode, webglAvailable, type ViewMode } from './viewmode';
 
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-
-const switchEl = $('system-switch');
-const noteEl = $('system-note');
-const listEl = $<HTMLUListElement>('point-list');
-const detailEl = $('point-detail');
-const scaleEl = $('scale-note');
-
-let current: SystemId = 'sun-earth';
-let layout: Layout = buildLayout(SYSTEMS[current]);
-let selected: PointName | null = null;
-let scene: LagrangeScene | null = null;
-
-/** "the Sun", "the Moon", but plain "Earth", "Jupiter". */
-const the = (name: string) => (name === 'Sun' || name === 'Moon' ? `the ${name}` : name);
-
-const WHERE: Record<PointName, string> = {
-  L1: 'On the line between the two bodies, a little in front of the smaller one.',
-  L2: 'On the line between the two bodies, a little beyond the smaller one.',
-  L3: 'On the far side of the bigger body, almost exactly opposite the smaller one.',
-  L4: '60° ahead of the smaller body in its orbit.',
-  L5: '60° behind the smaller body in its orbit.',
+const PAGES: Record<string, { page: Page; el: HTMLElement; title: string }> = {
+  explore: { page: explorePage, el: $('page-explore'), title: 'Explore' },
+  learn: { page: learnPage, el: $('page-learn'), title: 'What is a Lagrange point?' },
 };
 
-function formatKm(km: number): string {
-  if (km >= 1e6) return `${(km / 1e6).toLocaleString('en-GB', { maximumFractionDigits: 2 })} million km`;
-  return `${(Math.round(km / 100) * 100).toLocaleString('en-GB')} km`;
+let mode: ViewMode = initialViewMode();
+let current: string | null = null;
+
+const toggle = $<HTMLButtonElement>('view-toggle');
+
+function renderToggle() {
+  toggle.setAttribute('aria-pressed', String(mode === '2d'));
+  toggle.disabled = !webglAvailable;
+  if (!webglAvailable) toggle.title = '3D is not available in this browser, so the 2D view is always on';
 }
 
-function formatRatio(r: number): string {
-  const sig = r >= 1000 ? Math.round(r / 1000) * 1000 : Math.round(r);
-  return sig.toLocaleString('en-GB');
-}
-
-function describeStability(p: PointInfo): string {
-  const sys = SYSTEMS[current];
-  if (p.shape === 'saddle') {
-    return 'Like a mountain pass: balanced one way, downhill the other. Anything parked here slowly drifts off, so spacecraft make small correction burns to stay.';
+function route() {
+  const name = location.hash.replace('#', '') in PAGES ? location.hash.replace('#', '') : 'explore';
+  if (name === current) return;
+  if (current) {
+    PAGES[current].page.unmount();
+    PAGES[current].el.hidden = true;
   }
-  if (p.stable) {
-    return `Like the top of a hill, yet stable: the Coriolis effect turns a falling object sideways into a loop around the point. This works because ${the(sys.primary.name)} is about ${formatRatio(massRatioFromMu(sys.mu))} times heavier than ${the(sys.secondary.name)}; it only needs to be ${Math.round(MASS_RATIO_ROUTH)} times heavier. Dust and asteroids can collect here naturally.`;
+  current = name;
+  const { page, el, title } = PAGES[name];
+  el.hidden = false;
+  document.title = `${title} · Lagrange Points Explorer`;
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-page]')) {
+    if (a.dataset.page === name) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
   }
-  return 'A hilltop that is not stable for this mass ratio: objects slide off.';
+  page.mount(mode);
 }
 
-function renderSwitch() {
-  switchEl.replaceChildren(
-    ...SYSTEM_ORDER.map((id) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = SYSTEMS[id].name;
-      b.setAttribute('aria-pressed', String(id === current));
-      b.addEventListener('click', () => selectSystem(id));
-      return b;
-    }),
-  );
-}
-
-function renderPanel() {
-  const sys = SYSTEMS[current];
-  noteEl.textContent = sys.note;
-  listEl.replaceChildren(
-    ...layout.points.map((p) => {
-      const li = document.createElement('li');
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = p.name;
-      b.setAttribute('aria-pressed', String(p.name === selected));
-      b.setAttribute('aria-label', `${p.name}: show details`);
-      b.addEventListener('click', () => selectPoint(p.name === selected ? null : p.name));
-      li.append(b);
-      return li;
-    }),
-  );
-
-  const p = layout.points.find((q) => q.name === selected);
-  detailEl.hidden = !p;
-  if (p) {
-    const stableTag = p.shape === 'saddle' || !p.stable ? ['unstable', 'Unstable'] : ['stable', 'Stable'];
-    detailEl.innerHTML = '';
-    const h = document.createElement('h3');
-    h.textContent = `${sys.name} ${p.name}`;
-    const tag = document.createElement('span');
-    tag.className = `tag ${stableTag[0]}`;
-    tag.textContent = stableTag[1];
-    const where = document.createElement('p');
-    where.textContent = WHERE[p.name];
-    const dist = document.createElement('p');
-    dist.textContent = `${formatKm(p.distanceKm)} from ${the(p.distanceFrom)}.`;
-    const why = document.createElement('p');
-    why.textContent = describeStability(p);
-    detailEl.append(h, tag, where, dist, why);
+toggle.addEventListener('click', () => {
+  mode = mode === '3d' ? '2d' : '3d';
+  saveViewMode(mode);
+  renderToggle();
+  if (current) {
+    PAGES[current].page.unmount();
+    PAGES[current].page.mount(mode);
   }
+});
 
-  scaleEl.textContent =
-    layout.stretch > 1.01
-      ? `Schematic view. L1 and L2 are really so close to ${the(sys.secondary.name)} that their distances from it are stretched ×${Math.round(layout.stretch)} here so you can see them. Body sizes are not to scale.`
-      : 'Schematic view: distances are to scale, body sizes are not.';
-}
-
-function selectSystem(id: SystemId) {
-  current = id;
-  selected = null;
-  layout = buildLayout(SYSTEMS[id]);
-  renderSwitch();
-  renderPanel();
-  scene?.show(SYSTEMS[id], layout);
-}
-
-function selectPoint(name: PointName | null) {
-  selected = name;
-  renderPanel();
-  scene?.focus(name);
-}
-
-function webglAvailable(): boolean {
-  try {
-    const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
-  } catch {
-    return false;
-  }
-}
-
-renderSwitch();
-renderPanel();
-
-if (webglAvailable()) {
-  // Three.js is loaded only when the 3D view is actually used.
-  import('./scene/scene').then(({ createScene }) => {
-    scene = createScene($('viewport'));
-    scene.onPick((name) => selectPoint(name));
-    scene.show(SYSTEMS[current], layout);
-  });
-} else {
-  $('fallback').hidden = false;
-}
+window.addEventListener('hashchange', route);
+renderToggle();
+route();

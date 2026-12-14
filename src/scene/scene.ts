@@ -1,26 +1,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
-import type { PointName, Vec3 } from '../physics/cr3bp';
+import type { PointName } from '../physics/cr3bp';
 import type { SystemDef } from '../physics/systems';
 import type { Layout } from './layout';
+import { SCALE, disposeGroup, fitDistance, makeStars, toScene } from './three-common';
+import type { OverviewView } from './types';
 
-/** Scene units per normalised distance unit. */
-const SCALE = 10;
-
-/** Physics frame (x, y in the orbital plane, z up) → Three.js (y up). */
-function toScene(p: Vec3): THREE.Vector3 {
-  return new THREE.Vector3(p[0] * SCALE, p[2] * SCALE, -p[1] * SCALE);
-}
-
-export interface LagrangeScene {
-  show(sys: SystemDef, layout: Layout): void;
-  focus(name: PointName | null): void;
-  onPick(cb: (name: PointName) => void): void;
-  dispose(): void;
-}
-
-export function createScene(container: HTMLElement): LagrangeScene {
+export function createScene(container: HTMLElement): OverviewView {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -39,11 +26,8 @@ export function createScene(container: HTMLElement): LagrangeScene {
   const VIEW_DIR = new THREE.Vector3(0, Math.sin(0.6), Math.cos(0.6)); // about 35° above the plane
   const home = new THREE.Vector3();
   function updateHome() {
-    // Use whichever field of view is narrower, so the system fits on phones too.
-    const vFov = THREE.MathUtils.degToRad(camera.fov);
-    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
-    const fov = Math.min(vFov, hFov);
-    home.copy(VIEW_DIR).multiplyScalar(FIT_RADIUS / Math.sin(fov / 2));
+    // Fits whichever field of view is narrower, so the system fits on phones too.
+    home.copy(VIEW_DIR).multiplyScalar(fitDistance(camera, FIT_RADIUS));
   }
   updateHome();
   camera.position.copy(home);
@@ -242,6 +226,7 @@ export function createScene(container: HTMLElement): LagrangeScene {
       controls.dispose();
       disposeGroup(scene);
       renderer.dispose();
+      renderer.forceContextLoss(); // browsers cap live WebGL contexts; free this one now
       container.replaceChildren();
     },
   };
@@ -261,31 +246,4 @@ function makeBody(name: string, color: number, radius: number, pos: THREE.Vector
   label.position.set(0, -radius - 0.3, 0);
   mesh.add(label);
   return mesh;
-}
-
-function makeStars(): THREE.Points {
-  const n = 1500;
-  const pos = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) {
-    // Uniform on a sphere.
-    const u = Math.random() * 2 - 1;
-    const a = Math.random() * Math.PI * 2;
-    const r = 300;
-    const s = Math.sqrt(1 - u * u);
-    pos.set([r * s * Math.cos(a), r * u, r * s * Math.sin(a)], i * 3);
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  return new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x8892aa, size: 0.8, sizeAttenuation: true }));
-}
-
-function disposeGroup(root: THREE.Object3D) {
-  root.traverse((o) => {
-    if (o instanceof CSS2DObject) o.element.remove();
-    const m = o as THREE.Mesh;
-    m.geometry?.dispose();
-    const mat = m.material as THREE.Material | THREE.Material[] | undefined;
-    if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
-    else mat?.dispose();
-  });
 }

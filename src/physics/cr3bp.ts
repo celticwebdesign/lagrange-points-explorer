@@ -72,24 +72,29 @@ export function jacobiConstant(mu: number, s: State): number {
   return 2 * pseudoPotential(mu, x, y, z) - (vx * vx + vy * vy + vz * vz);
 }
 
-/** Time derivative of the state: the CR3BP equations of motion. */
-export function derivative(mu: number, s: State): State {
+/**
+ * Time derivative of the state: the CR3BP equations of motion.
+ * `coriolis = false` removes the Coriolis terms (2·vy, −2·vx). That is not
+ * real physics; the lesson uses it to show why L4/L5 are stable.
+ */
+export function derivative(mu: number, s: State, coriolis = true): State {
   const [x, y, z, vx, vy, vz] = s;
   const [r1, r2] = distances(mu, x, y, z);
   const k1 = (1 - mu) / (r1 * r1 * r1);
   const k2 = mu / (r2 * r2 * r2);
-  const ax = 2 * vy + x - k1 * (x + mu) - k2 * (x - 1 + mu);
-  const ay = -2 * vx + y - k1 * y - k2 * y;
+  const c = coriolis ? 2 : 0;
+  const ax = c * vy + x - k1 * (x + mu) - k2 * (x - 1 + mu);
+  const ay = -c * vx + y - k1 * y - k2 * y;
   const az = -k1 * z - k2 * z;
   return [vx, vy, vz, ax, ay, az];
 }
 
 /** One classic fourth-order Runge–Kutta step. */
-export function rk4Step(mu: number, s: State, dt: number): State {
-  const a = derivative(mu, s);
-  const b = derivative(mu, add(s, a, dt / 2));
-  const c = derivative(mu, add(s, b, dt / 2));
-  const d = derivative(mu, add(s, c, dt));
+export function rk4Step(mu: number, s: State, dt: number, coriolis = true): State {
+  const a = derivative(mu, s, coriolis);
+  const b = derivative(mu, add(s, a, dt / 2), coriolis);
+  const c = derivative(mu, add(s, b, dt / 2), coriolis);
+  const d = derivative(mu, add(s, c, dt), coriolis);
   const out = new Array(6) as State;
   for (let i = 0; i < 6; i++) {
     out[i] = s[i] + (dt / 6) * (a[i] + 2 * b[i] + 2 * c[i] + d[i]);

@@ -9,26 +9,42 @@
   </head>
   <body>
     <header class="topbar">
-      <h1>Lagrange Points Explorer</h1>
-      <nav aria-label="Choose a system">
-        <div class="system-switch" id="system-switch" role="group"></div>
+      <p class="brand"><a href="#explore">Lagrange Points Explorer</a></p>
+      <nav aria-label="Sections" class="sections">
+        <a href="#explore" data-page="explore">Explore</a>
+        <a href="#learn" data-page="learn">What is a Lagrange point?</a>
       </nav>
+      <button type="button" id="view-toggle" class="view-toggle" aria-pressed="false">2D view</button>
     </header>
 
     <main>
-      <div class="viewport" id="viewport" aria-hidden="true"></div>
+      <section class="page" id="page-explore" aria-labelledby="explore-heading" hidden>
+        <div class="viewport" id="explore-viewport" aria-hidden="true"></div>
+        <aside class="panel" aria-live="polite">
+          <h1 id="explore-heading" class="visually-hidden">Explore the Lagrange points</h1>
+          <div class="system-switch" id="system-switch" role="group" aria-label="Choose a system"></div>
+          <p class="system-note" id="system-note"></p>
+          <h2 class="visually-hidden">The five points</h2>
+          <ul class="point-list" id="point-list"></ul>
+          <section class="point-detail" id="point-detail" hidden></section>
+          <p class="scale-note" id="scale-note"></p>
+        </aside>
+      </section>
 
-      <aside class="panel" id="panel" aria-live="polite">
-        <p class="system-note" id="system-note"></p>
-        <h2 class="visually-hidden">The five points</h2>
-        <ul class="point-list" id="point-list"></ul>
-        <section class="point-detail" id="point-detail" hidden></section>
-        <p class="scale-note" id="scale-note"></p>
-      </aside>
-
-      <p class="fallback" id="fallback" hidden>
-        Your browser can't show the 3D view (WebGL is unavailable). A 2D version is coming in the next phase.
-      </p>
+      <section class="page" id="page-learn" aria-labelledby="step-title" hidden>
+        <div class="viewport" id="learn-viewport" aria-hidden="true"></div>
+        <aside class="panel lesson">
+          <p class="step-count" id="step-count"></p>
+          <h1 id="step-title"></h1>
+          <div class="step-body" id="step-body"></div>
+          <div class="step-controls" id="step-controls"></div>
+          <p class="sim-status" id="sim-status" role="status" aria-live="polite"></p>
+          <div class="step-nav">
+            <button type="button" id="step-prev">← Back</button>
+            <button type="button" id="step-next" class="primary">Next →</button>
+          </div>
+        </aside>
+      </section>
     </main>
 
     <script type="module" src="/src/main.ts"></script>
