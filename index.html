@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lagrange Points Explorer</title>
+    <meta name="description" content="An interactive guide to the Lagrange points: what they are, what is there now, and how spacecraft get there and stay there." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>Lagrange Points Explorer</h1>
+      <nav aria-label="Choose a system">
+        <div class="system-switch" id="system-switch" role="group"></div>
+      </nav>
+    </header>
+
+    <main>
+      <div class="viewport" id="viewport" aria-hidden="true"></div>
+
+      <aside class="panel" id="panel" aria-live="polite">
+        <p class="system-note" id="system-note"></p>
+        <h2 class="visually-hidden">The five points</h2>
+        <ul class="point-list" id="point-list"></ul>
+        <section class="point-detail" id="point-detail" hidden></section>
+        <p class="scale-note" id="scale-note"></p>
+      </aside>
+
+      <p class="fallback" id="fallback" hidden>
+        Your browser can't show the 3D view (WebGL is unavailable). A 2D version is coming in the next phase.
+      </p>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,221 @@
+# Lagrange Points Explorer: App Plan
+
+*Drafted 14 Dec 2026.*
+
+## Progress
+
+- **Phase 1 (physics core and 3D shell): done, 14 Dec 2026.**
+  - `src/physics/cr3bp.ts`: 3D equations of motion, RK4 integrator, point positions, Jacobi constant, and point classification (saddle or hilltop).
+  - `src/physics/systems.ts`: Sun–Earth, Earth–Moon and Sun–Jupiter constants.
+  - `src/scene/`: Three.js scene, loaded only when needed, with clickable points, camera fly-to and a labelled schematic stretch.
+  - `tests/`: 14 tests passing.
+  - Run with `npm run dev`; test with `npm test`.
+- **Moved to later phases:**
+  - Halo-orbit tests (§9): Phase 4.
+  - 2D fallback (a message only for now): Phase 2.
+  - Keyboard control of the 3D camera (the point buttons work by keyboard already): Phase 5.
+
+## 1. Purpose and audience
+
+An interactive web app that teaches:
+
+1. **What Lagrange points are**: the five places where a small body can keep a fixed position relative to two large bodies.
+2. **What is at them right now**: spacecraft, natural objects (Trojans) and planned missions.
+3. **How spacecraft get there and stay there**: transfer trajectories, orbit insertion, halo and Lissajous orbits, and station-keeping.
+
+**Audience:** curious non-specialists, such as secondary-school pupils upward, space fans and teachers. Each topic has two layers:
+
+- **Simple:** one short paragraph and an animation.
+- **Go deeper:** the equations, numbers and mission specifics, collapsed by default.
+
+**Platform assumption:** a static, responsive website that works on desktop and mobile, with no login and no backend. It can be wrapped as an app later if needed.
+
+## 2. Systems in scope
+
+| System | Why it's included | Priority |
+|---|---|---|
+| **Sun–Earth** | Where the space telescopes and solar observatories are (L1, L2) | Core |
+| **Earth–Moon** | Lunar relay satellites, NRHO, and the Artemis-era plans | Core |
+| **Sun–Jupiter** | The best example of *natural* occupants: thousands of Trojan asteroids, visited by the Lucy mission | Core (natural showcase) |
+| Earth Trojans (Sun–Earth L4) | Asteroids 2010 TK7 and 2020 XL5, as a nice "Earth has them too" fact | Secondary: a card, not a full system |
+| Mars and Neptune Trojans | Interesting but niche | Out of scope for v1; mention in "go deeper" only |
+
+## 3. Screens
+
+1. **Home / overview**: an animated Sun–Earth system with L1–L5 marked. Tapping a point opens its panel. A system switcher changes between Sun–Earth, Earth–Moon and Sun–Jupiter.
+2. **What is a Lagrange point?**: a guided explainer of 4–6 steps, built around the interactive pieces in §4.
+3. **Who's there now**: a directory of every point, filterable by system, point, status and agency. Each entry gets a card (see §5). The page shows a visible line: **"Roster checked: <date>"**.
+4. **Getting there**: launch, then transfer, then insertion, with animated trajectories (see §6).
+5. **Staying there**: halo and Lissajous orbits, why they are unstable, station-keeping, and end of mission (see §6).
+6. **Glossary and sources**: every claim links to an agency or mission page.
+
+## 4. Interactive teaching pieces
+
+| Piece | What it shows | Key teaching point |
+|---|---|---|
+| **Rotating vs. inertial frame toggle** | The same system drawn two ways | The points are "fixed" only in the frame that rotates with the two bodies |
+| **Effective-potential map** | A contour or height map of gravity plus centrifugal potential | L1–L3 are **saddle points**. L4 and L5 are **hilltops (maxima)**, not valleys |
+| **Release a test particle** | A restricted three-body simulation: drop a particle near any point and watch it move | Near L1, L2 or L3 it drifts away (unstable). Near L4 or L5 it loops in a stable "tadpole" or "horseshoe" path, held in place by the Coriolis effect |
+| **Mass-ratio slider** | Change the ratio of the two big masses | L4/L5 are stable only if the big mass is more than about **25 times** the small one. Sun–Earth and Sun–Jupiter pass this test; Earth–Moon (about 81) also passes |
+| **True-scale vs. schematic toggle** | Real distances against an exaggerated diagram | At true scale, Sun–Earth L1 and L2 are only about 1.5 million km from Earth: about 1% of the way to the Sun |
+| **3D halo-orbit viewer** | Real halo, Lissajous and NRHO shapes in 3D. Drag to orbit the camera; snap buttons for "view from Earth" and "side view" | Spacecraft *circle* the point; they don't sit on it. From Earth's side, the orbit keeps them clear of the solar disc, which matters for radio |
+| **3D potential landscape** | The effective potential drawn as a 3D surface, with a ball you can roll on it | You can *see* that L1–L3 are mountain passes and L4/L5 are hilltops, and that only the Coriolis effect keeps a ball on the hilltops |
+| **3D system overview** | The home-page scene: bodies, the five points and the occupant markers, in 3D | Places the points in space. Tapping a point flies the camera to it and opens its panel |
+
+**3D fallback:** every 3D view has a 2D equivalent (SVG or Canvas). The 2D version is used automatically when WebGL is unavailable or reduced motion is on, and a user can switch to it by hand. This keeps the app accessible and usable on low-end phones.
+
+## 5. Occupants: data model and current roster
+
+### Data model
+
+All occupants live in one curated file, `data/occupants.json`:
+
+```json
+{
+  "id": "jwst",
+  "name": "James Webb Space Telescope",
+  "agency": ["NASA", "ESA", "CSA"],
+  "system": "sun-earth",
+  "point": "L2",
+  "orbit_type": "halo",
+  "status": "operational",
+  "launched": "2021-12-25",
+  "arrived": "2022-01-24",
+  "purpose": "Infrared astronomy",
+  "notes": "",
+  "source_url": "https://science.nasa.gov/mission/webb/",
+  "verified_on": "2026-12-14"
+}
+```
+
+**`status` values:**
+
+- `operational`
+- `en-route`
+- `retired-in-place`: still there but switched off
+- `departed`: moved off the point at end of mission
+- `planned`
+- `near-but-not-at`: for craft often *described* as being at a point but actually in a different orbit
+
+**`orbit_type` values:** `halo`, `lissajous`, `quasi-halo`, `NRHO`, `tadpole`, `horseshoe` or `other`.
+
+### Why the data is curated, not live
+
+No feed says "what's at L2". JPL Horizons gives *positions* (useful for animating real trajectories later) but not a roster. The roster is therefore a hand-checked dataset with a `verified_on` date on every entry and an "as of" date on the page.
+
+**Refresh procedure (every quarter, or after a launch or retirement):**
+
+1. Check each entry against its agency or mission page.
+2. Update `status` and `verified_on`.
+3. Bump the roster date.
+
+### Draft roster: to verify at build
+
+I checked the items marked ✔ with a quick web search on 14 Dec 2026. Everything else is from background knowledge and must be confirmed against the agency page before it goes in the app.
+
+**Sun–Earth L1** (about 1.5 million km sunward): solar and space-weather monitors
+
+- ✔ **IMAP** (NASA): arrived about 10 Jan 2026.
+- ✔ **SOLAR-1** (NOAA, formerly SWFO-L1): final insertion about 23 Jan 2026, operational June 2026.
+- **Carruthers Geocorona Observatory** (NASA): launched with IMAP. Its arrival is not yet confirmed.
+- SOHO (ESA/NASA), ACE, Wind (NASA), DSCOVR (NASA/NOAA), Aditya-L1 (ISRO): all long-running. Confirm that each is still operating.
+
+**Sun–Earth L2** (about 1.5 million km anti-sunward): cold, dark and stable for telescopes
+
+- ✔ **Nancy Grace Roman Space Telescope** (NASA): launched 30 Aug 2026, arrived in quasi-halo orbit 8 Dec 2026.
+- **JWST** (NASA/ESA/CSA) and **Euclid** (ESA): operational.
+- ✔ **Gaia** (ESA): `departed`. It was moved off L2 into a heliocentric retirement orbit on 27 Mar 2025.
+- **Spektr-RG** (Russia/Germany): status unclear. Verify.
+- Historical entries with status `departed` or `retired`: WMAP, Planck, Herschel.
+- `planned`: PLATO (ESA) and ARIEL (ESA). Check the current launch dates.
+
+**Sun–Earth L3:** nothing there. Explain why: it is permanently hidden behind the Sun, so there is no communication. Debunk the "Counter-Earth" myth.
+
+**Sun–Earth L4/L5:**
+
+- Natural: Earth Trojans 2010 TK7 and 2020 XL5 (L4).
+- Visitors: STEREO-A and STEREO-B passed through L4 and L5, but did not stay.
+- `planned`: ESA **Vigil** to L5, for space weather. Check its launch date.
+
+**Earth–Moon L1/L2:**
+
+- **Queqiao-1** (CNSA): halo orbit around Earth–Moon L2 since 2018. Confirm that it is still active.
+- **Queqiao-2**: `near-but-not-at`. It is in an elliptical lunar orbit, not at L2.
+- **CAPSTONE** (NASA): in an NRHO, an orbit from the L2 halo family. Confirm its status.
+- **Gateway**: planned for an L2 NRHO. One source describes it as cancelled. **Verify with NASA before including it.**
+
+**Sun–Jupiter L4/L5:** more than 10,000 known Trojan asteroids. The **Lucy** mission flies by them in 2027–2033.
+
+## 6. "Getting there" and "Staying there" content
+
+### Getting there
+
+1. **Launch:** a heavy launcher puts the craft on a highly elliptical, high-energy trajectory. Examples: Ariane 5 for JWST and Falcon Heavy for Roman.
+2. **Transfer:** two kinds, shown side by side.
+   - **Direct transfer:** about 1 month to Sun–Earth L2, with mid-course correction burns.
+   - **Low-energy or ballistic transfer:** slower but cheaper, because it "surfs" the natural flow paths into the point (the *stable manifold*). CAPSTONE took about 4 months to reach the Moon this way.
+3. **Insertion:** often there is no big braking burn. The craft is aimed onto the stable manifold and coasts into its orbit. Explain why under-burning is safer than over-burning: a craft can thrust *towards* the Sun but must never point its telescope at it, which is why JWST deliberately under-burned.
+
+### Staying there
+
+1. **Why "orbit a point"?** The points are unstable for L1–L3, and parking exactly on L1 would put the craft in line with the Sun's radio noise. Show halo orbits (periodic), Lissajous orbits (quasi-periodic) and NRHO side by side.
+2. **Station-keeping:**
+   - It means small burns every few weeks to correct drift.
+   - The budget is only **a few m/s per year**, but the burns are *mandatory*: miss them and the craft drifts off within months.
+   - Animate a craft with and without corrections.
+3. **Lifetime:** propellant for station-keeping is usually what limits a mission. JWST's efficient launch left it fuel for well beyond 10 years.
+4. **End of mission:** craft are moved off the point into a safe heliocentric orbit (Gaia, Planck), not left there.
+
+**Figures:** every figure here (delta-v, periods, transfer times) gets a source link and is checked again at build time.
+
+## 7. Technology
+
+**Recommendation:** Vite + TypeScript, plain HTML and CSS, and no framework.
+
+- **Three.js** for the 3D views: the system overview, potential landscape and halo-orbit viewer. Use OrbitControls for the camera, and load the 3D code only on pages that need it so the first page stays fast.
+- **SVG** for the 2D diagrams and fallbacks: crisp, accessible and easy to label.
+- **Canvas 2D** for the 2D test-particle simulation and potential map.
+- **One shared physics module** drives both 2D and 3D: a Runge–Kutta (RK4) integrator of the circular restricted three-body problem in **three dimensions**, so halo orbits come out of real physics.
+- **The Lagrange-point positions are computed, not hard-coded.** L1–L3 are solved numerically from the mass ratio, so the mass-ratio slider is real physics.
+- **Halo orbit shapes:** take starting conditions from JPL's three-body periodic-orbit catalogue (confirm the current tool or API at build time), then integrate them in the app. Computing them from scratch needs extra numerical code and isn't worth it for v1.
+- **Scale:** true scale is unreadable in 3D (Earth is a dot 1.5 million km from L2). The 3D scenes use a schematic scale by default, clearly labelled, with the true-scale toggle from §4.
+- **Hosting:** any static host. The data is JSON in the repository.
+
+## 8. Milestones
+
+| Phase | Deliverable | Done when |
+|---|---|---|
+| **1. Physics core and 3D shell** | 3D CR3BP module (point positions, integrator, potential) and a bare Three.js scene that shows the bodies and five points from that module | Unit tests pass (see §9); the 3D scene runs smoothly on a mid-range phone |
+| **2. Explainer** | Home page with the 3D overview, plus "What is a Lagrange point?" with the frame toggle, 3D potential landscape, test particle and mass slider, each with its 2D fallback | A non-expert can explain why L4/L5 are stable after using it |
+| **3. Roster** | `occupants.json` fully verified, the "Who's there now" directory, point panels, and occupant markers in the 3D scene | Every entry has a `source_url` and `verified_on`; the page shows the "as of" date |
+| **4. Getting and staying there** | 3D halo, Lissajous and NRHO viewer, plus transfer and station-keeping animations in 3D | Each animation has a plain caption and a sourced "go deeper" panel |
+| **5. Polish** | Glossary, mobile layout, accessibility, performance | Checks in §9 pass |
+
+## 9. Verification
+
+- **Physics checks**, as automated tests:
+  - Sun–Earth L1 and L2 at about 1.5 million km from Earth.
+  - Earth–Moon L2 at about 64,500 km beyond the Moon.
+  - L4/L5 at 60° and forming equilateral triangles.
+  - The stability threshold appears near a mass ratio of 25.
+  - A particle released at L4 in the Sun–Jupiter system stays bounded for 1,000 orbits, while one at L1 escapes.
+  - A halo orbit from the JPL catalogue closes on itself after one period, within a small tolerance.
+  - Sun–Earth L1 and L2 halo orbits have periods of about 6 months.
+- **Content checks:** every occupant and every figure has a source link. Run the refresh procedure in §5 before launch.
+- **Accessibility:**
+  - Keyboard access to every point and control.
+  - Text alternatives for each animation.
+  - A reduced-motion mode.
+  - Colour-contrast checks.
+  - Lighthouse and axe checks in the Playwright suite.
+- **Mobile:** the simulations run smoothly on a mid-range phone and the touch targets are large enough.
+- **3D:**
+  - The 2D fallback appears when WebGL is turned off or reduced motion is on.
+  - Every 3D view can be operated by keyboard (rotate, zoom, select a point).
+  - The 3D code is loaded only on pages that use it.
+
+## 10. Open questions
+
+- **3D:** decided 14 Dec 2026. 3D is included from the start, with 2D fallbacks.
+- **Name and branding:** "Lagrange Points Explorer" is a working title.
+- **Live positions later?** A future phase could pull real trajectories from JPL Horizons to plot where JWST and other craft actually are along their halo orbits.
