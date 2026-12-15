@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
+import { occupantsAt, spacecraftNow } from '../data/occupants';
 import type { PointName } from '../physics/cr3bp';
 import type { SystemDef } from '../physics/systems';
 import type { Layout } from './layout';
@@ -62,6 +63,7 @@ export function createScene(container: HTMLElement): OverviewView {
     scene.remove(systemGroup);
     systemGroup = new THREE.Group();
     scene.add(systemGroup);
+    spinners.length = 0;
     pointMeshes.clear();
     pointLabels.clear();
     hitTargets.length = 0;
@@ -127,9 +129,16 @@ export function createScene(container: HTMLElement): OverviewView {
       systemGroup.add(hit);
       hitTargets.push(hit);
 
+      // Spacecraft there now: dots circling the point on a tilted ring (a
+      // stand-in for their halo orbits). Natural objects: a cloud of specks.
+      const now = spacecraftNow(sys.id, p.name).length;
+      if (now > 0) systemGroup.add(makeRing(pos, now));
+      if (occupantsAt(sys.id, p.name).some((o) => o.kind === 'natural')) systemGroup.add(makeCloud(p.display));
+
       const el = document.createElement('div');
       el.className = 'label point';
-      el.textContent = p.name;
+      el.textContent = now > 0 ? `${p.name} · ${now}` : p.name;
+      el.title = now > 0 ? `${now} spacecraft at ${p.name} now` : '';
       // The label is a tap target too: people tap the text, not the dot.
       el.addEventListener('click', () => pickCb?.(p.name));
       const label = new CSS2DObject(el);
@@ -141,6 +150,56 @@ export function createScene(container: HTMLElement): OverviewView {
     }
 
     focus(null);
+  }
+
+  /** Spinning groups of occupant dots, turned a little each frame. */
+  const spinners: THREE.Object3D[] = [];
+
+  function makeRing(at: THREE.Vector3, count: number): THREE.Object3D {
+    const R = 0.4;
+    const root = new THREE.Group();
+    root.position.copy(at);
+    // Ring faces along the line of the two bodies (like a halo orbit seen
+    // from Earth), turned 35° so it reads as an ellipse from above.
+    root.rotation.y = Math.PI / 2 - 0.6;
+    const ring = new THREE.LineLoop(
+      new THREE.BufferGeometry().setFromPoints(
+        Array.from({ length: 48 }, (_, i) => {
+          const a = (i / 48) * Math.PI * 2;
+          return new THREE.Vector3(Math.cos(a) * R, Math.sin(a) * R, 0);
+        }),
+      ),
+      new THREE.LineBasicMaterial({ color: 0x7cc4ff, transparent: true, opacity: 0.35 }),
+    );
+    root.add(ring);
+    const spinner = new THREE.Group();
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2;
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      dot.position.set(Math.cos(a) * R, Math.sin(a) * R, 0);
+      spinner.add(dot);
+    }
+    root.add(spinner);
+    spinners.push(spinner);
+    return root;
+  }
+
+  function makeCloud(center: [number, number, number]): THREE.Points {
+    // Trojans spread along the orbit around L4/L5, more than across it.
+    const n = 320;
+    const pos = new Float32Array(n * 3);
+    const r0 = Math.hypot(center[0], center[1]);
+    const a0 = Math.atan2(center[1], center[0]);
+    for (let i = 0; i < n; i++) {
+      const g = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; // roughly bell-shaped
+      const a = a0 + g() * 0.35;
+      const r = r0 + g() * 0.06;
+      const v = toScene([r * Math.cos(a), r * Math.sin(a), g() * 0.02]);
+      pos.set([v.x, v.y, v.z], i * 3);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    return new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xe3c993, size: 2.5, sizeAttenuation: false, transparent: true, opacity: 0.85 }));
   }
 
   function focus(name: PointName | null) {
@@ -211,6 +270,7 @@ export function createScene(container: HTMLElement): OverviewView {
         animating = false;
       }
     }
+    if (!reducedMotion) for (const s of spinners) s.rotation.z += 0.01;
     controls.update();
     renderer.render(scene, camera);
     labels.render(scene, camera);

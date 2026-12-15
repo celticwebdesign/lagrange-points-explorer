@@ -1,11 +1,13 @@
 import { explorePage } from './pages/explore';
 import { learnPage } from './pages/learn';
+import { nowPage } from './pages/now';
 import { $, type Page } from './pages/page';
 import { initialViewMode, saveViewMode, webglAvailable, type ViewMode } from './viewmode';
 
 const PAGES: Record<string, { page: Page; el: HTMLElement; title: string }> = {
   explore: { page: explorePage, el: $('page-explore'), title: 'Explore' },
   learn: { page: learnPage, el: $('page-learn'), title: 'What is a Lagrange point?' },
+  now: { page: nowPage, el: $('page-now'), title: "Who's there now" },
 };
 
 let mode: ViewMode = initialViewMode();
@@ -20,8 +22,13 @@ function renderToggle() {
 }
 
 function route() {
-  const name = location.hash.replace('#', '') in PAGES ? location.hash.replace('#', '') : 'explore';
-  if (name === current) return;
+  // #page or #page/arg/arg, e.g. #now/sun-earth/L2
+  const [head, ...args] = location.hash.replace('#', '').split('/');
+  const name = head in PAGES ? head : 'explore';
+  if (name === current) {
+    PAGES[name].page.params?.(args);
+    return;
+  }
   if (current) {
     PAGES[current].page.unmount();
     PAGES[current].el.hidden = true;
@@ -35,6 +42,8 @@ function route() {
     else a.removeAttribute('aria-current');
   }
   page.mount(mode);
+  page.params?.(args);
+  window.scrollTo(0, 0);
 }
 
 toggle.addEventListener('click', () => {

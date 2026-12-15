@@ -1,10 +1,16 @@
+import type { PointName } from '../physics/cr3bp';
 import type { ViewMode } from '../viewmode';
 
 /** A top-level page. mount() creates its view; unmount() frees it (only one WebGL view runs at a time). */
 export interface Page {
   mount(mode: ViewMode): void;
   unmount(): void;
+  /** Extra hash segments, e.g. ['sun-earth', 'L2'] for #now/sun-earth/L2. */
+  params?(args: string[]): void;
 }
+
+export const isPointName = (s: string | undefined): s is PointName =>
+  s === 'L1' || s === 'L2' || s === 'L3' || s === 'L4' || s === 'L5';
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 

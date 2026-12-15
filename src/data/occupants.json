@@ -1,0 +1,636 @@
+{
+  "checked_on": "2026-12-15",
+  "note": "Hand-checked against agency pages and news. Refresh quarterly or after any launch, arrival or retirement (see PLAN.md §5).",
+  "occupants": [
+    {
+      "id": "soho",
+      "name": "SOHO",
+      "kind": "spacecraft",
+      "agency": [
+        "ESA",
+        "NASA"
+      ],
+      "system": "sun-earth",
+      "point": "L1",
+      "orbit_type": "lissajous",
+      "status": "operational",
+      "launched": "1995-12-02",
+      "arrived": "1996-02-14",
+      "ended": null,
+      "purpose": "Watches the Sun and its outer atmosphere",
+      "notes": "Marked 30 years of continuous operation in December 2025, far past its planned 1998 end. NASA still lists it as an active mission.",
+      "source_url": "https://science.nasa.gov/mission/soho/",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "ace",
+      "name": "ACE",
+      "kind": "spacecraft",
+      "agency": [
+        "NASA"
+      ],
+      "system": "sun-earth",
+      "point": "L1",
+      "orbit_type": "lissajous",
+      "status": "operational",
+      "launched": "1997-08",
+      "arrived": null,
+      "ended": null,
+      "purpose": "Measures particles in the solar wind",
+      "notes": "Designed for five years, running for nearly three decades. NOAA's formal support ended on 30 June 2026, but its data still feed NOAA's new solar-wind display as a backup to SOLAR-1.",
+      "source_url": "https://www.weather.gov/media/notification/pdf_2026/scn26-66_Display_Product_NOAA_SOLAR-1_and_NASA_IMAP_In-Situ_Instruments_T2O.pdf",
+      "confidence": "likely",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "wind",
+      "name": "Wind",
+      "kind": "spacecraft",
+      "agency": [
+        "NASA"
+      ],
+      "system": "sun-earth",
+      "point": "L1",
+      "orbit_type": "halo",
+      "status": "operational",
+      "launched": "1994-11",
+      "arrived": null,
+      "ended": null,
+      "purpose": "Studies the solar wind",
+      "notes": "Listed as operational in February 2026, with some instruments degraded. In a halo orbit around L1 since 2020, with enough fuel to stay for decades.",
+      "source_url": "https://wind.nasa.gov/",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "dscovr",
+      "name": "DSCOVR",
+      "kind": "spacecraft",
+      "agency": [
+        "NOAA",
+        "NASA"
+      ],
+      "system": "sun-earth",
+      "point": "L1",
+      "orbit_type": "lissajous",
+      "status": "retired",
+      "launched": "2015-02",
+      "arrived": null,
+      "ended": "2026-06",
+      "purpose": "Space-weather monitor and Earth camera (EPIC)",
+      "notes": "NOAA ended support for DSCOVR on 30 June 2026 and stopped using its data; SOLAR-1 took over. The sources found don't say whether it was switched off or moved away from L1.",
+      "source_url": "https://www.weather.gov/media/notification/pdf_2026/scn26-66_Display_Product_NOAA_SOLAR-1_and_NASA_IMAP_In-Situ_Instruments_T2O.pdf",
+      "confidence": "likely",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "aditya-l1",
+      "name": "Aditya-L1",
+      "kind": "spacecraft",
+      "agency": [
+        "ISRO"
+      ],
+      "system": "sun-earth",
+      "point": "L1",
+      "orbit_type": "halo",
+      "status": "operational",
+      "launched": "2023-09",
+      "arrived": "2024-01-06",
+      "ended": null,
+      "purpose": "India's first solar observatory",
+      "notes": "Each loop of its halo orbit takes about 178 days. Taking science proposals for observations in 2026.",
+      "source_url": "https://www.isro.gov.in/Aditya_L1_Mission_Completion_of_First_Halo_Orbit.html",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "imap",
+      "name": "IMAP",
+      "kind": "spacecraft",
+      "agency": [
+        "NASA"
+      ],
+      "system": "sun-earth",
+      "point": "L1",
+      "orbit_type": "other",
+      "status": "operational",
+      "launched": "2025-09",
+      "arrived": "2026-01-10",
+      "ended": null,
+      "purpose": "Maps the edge of the heliosphere, the Sun's bubble",
+      "notes": "Arrived at L1 on 10 January 2026 and moved into its final orbit there.",
+      "source_url": "https://www.eoportal.org/satellite-missions/imap",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "solar-1",
+      "name": "SOLAR-1 (formerly SWFO-L1)",
+      "kind": "spacecraft",
+      "agency": [
+        "NOAA",
+        "NASA"
+      ],
+      "system": "sun-earth",
+      "point": "L1",
+      "orbit_type": "other",
+      "status": "operational",
+      "launched": "2025-09",
+      "arrived": "2026-01-23",
+      "ended": null,
+      "purpose": "Early warning of solar storms",
+      "notes": "Final insertion burn on 23 January 2026, when it was renamed SOLAR-1. Fully operational since 10 June 2026.",
+      "source_url": "https://www.nesdis.noaa.gov/news-events/swfo-l1-launch",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "carruthers",
+      "name": "Carruthers Geocorona Observatory",
+      "kind": "spacecraft",
+      "agency": [
+        "NASA"
+      ],
+      "system": "sun-earth",
+      "point": "L1",
+      "orbit_type": "halo",
+      "status": "operational",
+      "launched": "2025-09",
+      "arrived": "2026",
+      "ended": null,
+      "purpose": "Images Earth's faint outer hydrogen glow (the geocorona)",
+      "notes": "Entered its halo orbit in early 2026 and began its two-year science phase in spring 2026. No later status reports found.",
+      "source_url": "https://carruthers.illinois.edu/",
+      "confidence": "likely",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "isee-3",
+      "name": "ISEE-3",
+      "kind": "spacecraft",
+      "agency": [
+        "NASA"
+      ],
+      "system": "sun-earth",
+      "point": "L1",
+      "orbit_type": "halo",
+      "status": "departed",
+      "launched": "1978-08",
+      "arrived": "1978",
+      "ended": "1982",
+      "purpose": "Studied the solar wind",
+      "notes": "The first spacecraft ever to fly a halo orbit around a Lagrange point. Left in 1982 and was later sent to a comet.",
+      "source_url": "https://www.eoportal.org/satellite-missions/isee-3",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "genesis",
+      "name": "Genesis",
+      "kind": "spacecraft",
+      "agency": [
+        "NASA"
+      ],
+      "system": "sun-earth",
+      "point": "L1",
+      "orbit_type": "halo",
+      "status": "departed",
+      "launched": "2001-08",
+      "arrived": "2001-12",
+      "ended": "2004-04",
+      "purpose": "Collected solar-wind particles to bring back to Earth",
+      "notes": "Sampled the solar wind at L1 from December 2001 to April 2004, then returned its capsule to Earth.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_objects_at_Lagrange_points",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "lisa-pathfinder",
+      "name": "LISA Pathfinder",
+      "kind": "spacecraft",
+      "agency": [
+        "ESA"
+      ],
+      "system": "sun-earth",
+      "point": "L1",
+      "orbit_type": "lissajous",
+      "status": "departed",
+      "launched": "2015-12",
+      "arrived": "2016-01-22",
+      "ended": "2017-07-18",
+      "purpose": "Tested technology for detecting gravitational waves",
+      "notes": "Arrived at L1 on 22 January 2016. Moved to a parking orbit in April 2017 and switched off on 18 July 2017.",
+      "source_url": "https://www.jpl.nasa.gov/news/a-final-farewell-to-lisa-pathfinder/",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "jwst",
+      "name": "James Webb Space Telescope",
+      "kind": "spacecraft",
+      "agency": [
+        "NASA",
+        "ESA",
+        "CSA"
+      ],
+      "system": "sun-earth",
+      "point": "L2",
+      "orbit_type": "halo",
+      "status": "operational",
+      "launched": "2021-12-25",
+      "arrived": "2022-01-24",
+      "ended": null,
+      "purpose": "Infrared astronomy",
+      "notes": "NASA lists it as an active mission. Its accurate launch left enough fuel for well beyond its 10-year goal.",
+      "source_url": "https://science.nasa.gov/mission/webb/",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "euclid",
+      "name": "Euclid",
+      "kind": "spacecraft",
+      "agency": [
+        "ESA"
+      ],
+      "system": "sun-earth",
+      "point": "L2",
+      "orbit_type": "other",
+      "status": "operational",
+      "launched": "2023-07-01",
+      "arrived": "2023-07-28",
+      "ended": null,
+      "purpose": "Maps dark matter and dark energy",
+      "notes": "Surveying a third of the sky. First data release in March 2025.",
+      "source_url": "https://www.science.esa.int/web/cm25/euclid",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "roman",
+      "name": "Nancy Grace Roman Space Telescope",
+      "kind": "spacecraft",
+      "agency": [
+        "NASA"
+      ],
+      "system": "sun-earth",
+      "point": "L2",
+      "orbit_type": "quasi-halo",
+      "status": "commissioning",
+      "launched": "2026-08-30",
+      "arrived": "2026-12-08",
+      "ended": null,
+      "purpose": "Wide-field infrared survey",
+      "notes": "Launched on 30 August 2026 and arrived at L2 on 8 December 2026. Being checked out before full science operations.",
+      "source_url": "https://science.nasa.gov/blogs/roman/2026/12/11/nasas-roman-completes-orbital-insertion-burn-arrives-at-l2/",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "spektr-rg",
+      "name": "Spektr-RG",
+      "kind": "spacecraft",
+      "agency": [
+        "Roscosmos",
+        "DLR"
+      ],
+      "system": "sun-earth",
+      "point": "L2",
+      "orbit_type": "halo",
+      "status": "operational",
+      "launched": "2019-07-13",
+      "arrived": null,
+      "ended": null,
+      "purpose": "X-ray sky survey",
+      "notes": "Only the Russian ART-XC telescope is working. Germany put eROSITA into safe mode on 26 February 2022. Operations were extended by five years in June 2026.",
+      "source_url": "https://iki.cosmos.ru/en/news/2026/05/27/spektr-rg-completed-nominal-mission",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "gaia",
+      "name": "Gaia",
+      "kind": "spacecraft",
+      "agency": [
+        "ESA"
+      ],
+      "system": "sun-earth",
+      "point": "L2",
+      "orbit_type": "lissajous",
+      "status": "departed",
+      "launched": "2013-12-19",
+      "arrived": null,
+      "ended": "2025-03-27",
+      "purpose": "Mapped nearly two billion stars",
+      "notes": "Science ended in January 2025. On 27 March 2025 it was moved off L2 into a retirement orbit around the Sun.",
+      "source_url": "https://en.wikipedia.org/wiki/List_of_objects_at_Lagrange_points",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "wmap",
+      "name": "WMAP",
+      "kind": "spacecraft",
+      "agency": [
+        "NASA"
+      ],
+      "system": "sun-earth",
+      "point": "L2",
+      "orbit_type": "lissajous",
+      "status": "departed",
+      "launched": "2001-06",
+      "arrived": null,
+      "ended": "2010-10-28",
+      "purpose": "Mapped the afterglow of the Big Bang",
+      "notes": "Collected its last science data in August 2010 and was sent its last command on 28 October 2010, sending it into orbit around the Sun.",
+      "source_url": "https://map.gsfc.nasa.gov/news/events.html",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "planck",
+      "name": "Planck",
+      "kind": "spacecraft",
+      "agency": [
+        "ESA"
+      ],
+      "system": "sun-earth",
+      "point": "L2",
+      "orbit_type": "lissajous",
+      "status": "departed",
+      "launched": "2009-05",
+      "arrived": null,
+      "ended": "2013-10",
+      "purpose": "Mapped the afterglow of the Big Bang",
+      "notes": "Switched off in October 2013 after moving into a graveyard orbit around the Sun.",
+      "source_url": "https://en.wikipedia.org/wiki/Planck_(spacecraft)",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "herschel",
+      "name": "Herschel",
+      "kind": "spacecraft",
+      "agency": [
+        "ESA"
+      ],
+      "system": "sun-earth",
+      "point": "L2",
+      "orbit_type": "other",
+      "status": "departed",
+      "launched": "2009-05",
+      "arrived": null,
+      "ended": "2013-06-17",
+      "purpose": "Far-infrared astronomy",
+      "notes": "Ran out of coolant on 29 April 2013, was pushed off L2, and was sent its last command on 17 June 2013.",
+      "source_url": "https://www.esa.int/Enabling_Support/Operations/Herschel_ends_operations_as_orbiting_testbed",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "plato",
+      "name": "PLATO",
+      "kind": "spacecraft",
+      "agency": [
+        "ESA"
+      ],
+      "system": "sun-earth",
+      "point": "L2",
+      "orbit_type": "other",
+      "status": "planned",
+      "launched": null,
+      "arrived": null,
+      "ended": null,
+      "purpose": "Hunts for Earth-like planets around Sun-like stars",
+      "notes": "Launch planned for April 2027 on Ariane 6. Some reports say January or March 2027.",
+      "source_url": "https://www.esa.int/missions/about-us/directorates/science/plato",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "ariel",
+      "name": "Ariel",
+      "kind": "spacecraft",
+      "agency": [
+        "ESA"
+      ],
+      "system": "sun-earth",
+      "point": "L2",
+      "orbit_type": "other",
+      "status": "planned",
+      "launched": null,
+      "arrived": null,
+      "ended": null,
+      "purpose": "Studies the atmospheres of exoplanets",
+      "notes": "Launch planned for 2029 on Ariane 6.",
+      "source_url": "https://www.esa.int/Science_Exploration/Space_Science/Ariel_factsheet",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "2010-tk7",
+      "name": "2010 TK7",
+      "kind": "natural",
+      "agency": [
+        "—"
+      ],
+      "system": "sun-earth",
+      "point": "L4",
+      "orbit_type": "tadpole",
+      "status": "natural",
+      "launched": null,
+      "arrived": null,
+      "ended": null,
+      "purpose": "The first Earth Trojan asteroid found",
+      "notes": "About 300 m across. Found by NASA's WISE telescope in 2010. Its path is chaotic, so it won't stay a Trojan for ever.",
+      "source_url": "https://en.wikipedia.org/wiki/2010_TK7",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "2020-xl5",
+      "name": "2020 XL5",
+      "kind": "natural",
+      "agency": [
+        "—"
+      ],
+      "system": "sun-earth",
+      "point": "L4",
+      "orbit_type": "tadpole",
+      "status": "natural",
+      "launched": null,
+      "arrived": null,
+      "ended": null,
+      "purpose": "The second, and largest, Earth Trojan",
+      "notes": "About 1.2 km across. Confirmed in 2022, and expected to stay at L4 for at least 4,000 years.",
+      "source_url": "https://www.esa.int/Space_Safety/Planetary_Defence/Newly_discovered_asteroid_just_second_of_its_kind",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "vigil",
+      "name": "Vigil",
+      "kind": "spacecraft",
+      "agency": [
+        "ESA"
+      ],
+      "system": "sun-earth",
+      "point": "L5",
+      "orbit_type": "other",
+      "status": "planned",
+      "launched": null,
+      "arrived": null,
+      "ended": null,
+      "purpose": "Watches solar storms from the side, before they turn towards Earth",
+      "notes": "Launch planned for 2031, then about three years' travel to L5.",
+      "source_url": "https://www.esa.int/Space_Safety/Vigil/Vigil_mission_overview",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "queqiao-1",
+      "name": "Queqiao",
+      "kind": "spacecraft",
+      "agency": [
+        "CNSA"
+      ],
+      "system": "earth-moon",
+      "point": "L2",
+      "orbit_type": "halo",
+      "status": "operational",
+      "launched": "2018-05-21",
+      "arrived": "2018-06",
+      "ended": null,
+      "purpose": "Relays signals from the far side of the Moon",
+      "notes": "The first relay at Earth–Moon L2, in a halo orbit about 65,000 km beyond the Moon since June 2018. Long past its five-year design life; last reported still working.",
+      "source_url": "https://en.wikipedia.org/wiki/Queqiao-1",
+      "confidence": "likely",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "capstone",
+      "name": "CAPSTONE",
+      "kind": "spacecraft",
+      "agency": [
+        "NASA",
+        "Advanced Space"
+      ],
+      "system": "earth-moon",
+      "point": "L2",
+      "orbit_type": "NRHO",
+      "status": "operational",
+      "launched": "2022-06",
+      "arrived": "2022-11-13",
+      "ended": null,
+      "purpose": "Tested the orbit planned for NASA's Gateway",
+      "notes": "The first spacecraft in a near-rectilinear halo orbit (NRHO), from November 2022. NASA's mission ended in June 2026; Advanced Space still operates it as a test spacecraft.",
+      "source_url": "https://www.nasa.gov/mission/capstone/",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "queqiao-2",
+      "name": "Queqiao-2",
+      "kind": "spacecraft",
+      "agency": [
+        "CNSA"
+      ],
+      "system": "earth-moon",
+      "point": "L2",
+      "orbit_type": "other",
+      "status": "near-but-not-at",
+      "launched": "2024-03",
+      "arrived": null,
+      "ended": null,
+      "purpose": "Lunar relay for Chang'e missions",
+      "notes": "Often grouped with Queqiao, but it is in an elongated orbit around the Moon itself, not at L2.",
+      "source_url": "https://en.wikipedia.org/wiki/Queqiao-2",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "gateway",
+      "name": "Lunar Gateway",
+      "kind": "spacecraft",
+      "agency": [
+        "NASA",
+        "ESA",
+        "JAXA",
+        "CSA"
+      ],
+      "system": "earth-moon",
+      "point": "L2",
+      "orbit_type": "NRHO",
+      "status": "cancelled",
+      "launched": null,
+      "arrived": null,
+      "ended": null,
+      "purpose": "Planned crewed space station",
+      "notes": "Planned for an L2 NRHO. NASA 'paused' it in March 2026 in favour of a base on the Moon's surface. News reports in December 2026 say Congress let NASA move its funding to other Artemis work.",
+      "source_url": "https://spaceq.ca/lunar-gateway-axed-in-proposed-nasa-budget/",
+      "confidence": "likely",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "trojans-l4",
+      "name": "Jupiter's Trojan asteroids (L4, 'Greek camp')",
+      "kind": "natural",
+      "agency": [
+        "—"
+      ],
+      "system": "sun-jupiter",
+      "point": "L4",
+      "orbit_type": "tadpole",
+      "status": "natural",
+      "launched": null,
+      "arrived": null,
+      "ended": null,
+      "purpose": "Asteroids trapped at L4 for billions of years",
+      "notes": "About 9,700 known as of February 2026, and the count keeps rising.",
+      "source_url": "https://en.wikipedia.org/wiki/Jupiter_trojan",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "trojans-l5",
+      "name": "Jupiter's Trojan asteroids (L5, 'Trojan camp')",
+      "kind": "natural",
+      "agency": [
+        "—"
+      ],
+      "system": "sun-jupiter",
+      "point": "L5",
+      "orbit_type": "tadpole",
+      "status": "natural",
+      "launched": null,
+      "arrived": null,
+      "ended": null,
+      "purpose": "Asteroids trapped at L5 for billions of years",
+      "notes": "About 5,900 known as of February 2026.",
+      "source_url": "https://en.wikipedia.org/wiki/Jupiter_trojan",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    },
+    {
+      "id": "lucy",
+      "name": "Lucy",
+      "kind": "spacecraft",
+      "agency": [
+        "NASA"
+      ],
+      "system": "sun-jupiter",
+      "point": "L4",
+      "orbit_type": "other",
+      "status": "en-route",
+      "launched": "2021-10",
+      "arrived": null,
+      "ended": null,
+      "purpose": "Flies past Trojan asteroids",
+      "notes": "Its first Trojan flyby is Eurybates and its moon Queta, on 12 August 2027, followed by Polymele about a month later.",
+      "source_url": "https://science.nasa.gov/mission/lucy",
+      "confidence": "confirmed",
+      "verified_on": "2026-12-15"
+    }
+  ]
+}

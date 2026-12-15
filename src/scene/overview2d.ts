@@ -1,3 +1,4 @@
+import { occupantsAt, spacecraftNow } from '../data/occupants';
 import type { PointName, Vec3 } from '../physics/cr3bp';
 import type { SystemDef } from '../physics/systems';
 import type { Layout } from './layout';
@@ -61,10 +62,30 @@ export function createOverview2D(container: HTMLElement): OverviewView {
 
     for (const p of layout.points) {
       const [x, y] = at(p.display);
+      // Trojan-style natural objects: a scatter of specks along the orbit.
+      if (occupantsAt(sys.id, p.name).some((o) => o.kind === 'natural')) {
+        const r0 = Math.hypot(p.display[0], p.display[1]);
+        const a0 = Math.atan2(p.display[1], p.display[0]);
+        for (let i = 0; i < 90; i++) {
+          const g = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+          const a = a0 + g() * 0.35;
+          const r = r0 + g() * 0.06;
+          svg.append(el('circle', { class: 'speck', cx: r * Math.cos(a) * K, cy: -r * Math.sin(a) * K, r: 0.7 }));
+        }
+      }
+      const now = spacecraftNow(sys.id, p.name).length;
       const g = el('g', { class: `pt ${p.stable ? 'stable' : 'unstable'}` });
+      if (now > 0) {
+        // Spacecraft there now: dots on a ring around the point.
+        g.append(el('circle', { class: 'ring', cx: x, cy: y, r: 5 }));
+        for (let i = 0; i < now; i++) {
+          const a = (i / now) * Math.PI * 2;
+          g.append(el('circle', { class: 'craft', cx: x + Math.cos(a) * 5, cy: y + Math.sin(a) * 5, r: 0.9 }));
+        }
+      }
       g.append(el('circle', { class: 'hit', cx: x, cy: y, r: 9 }));
       g.append(el('circle', { class: 'dot', cx: x, cy: y, r: 2.5 }));
-      g.append(el('text', { class: 'pt-label', x, y: y - 6 }, p.name));
+      g.append(el('text', { class: 'pt-label', x, y: y - 7 }, now > 0 ? `${p.name} · ${now}` : p.name));
       g.addEventListener('click', () => pickCb?.(p.name));
       svg.append(g);
       groups.set(p.name, g);

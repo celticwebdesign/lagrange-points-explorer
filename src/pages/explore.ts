@@ -4,7 +4,8 @@ import { SYSTEMS, SYSTEM_ORDER, type SystemId } from '../physics/systems';
 import { buildLayout, type Layout, type PointInfo } from '../scene/layout';
 import type { OverviewView } from '../scene/types';
 import type { ViewMode } from '../viewmode';
-import { $, formatRatio, keepFocus, the, type Page } from './page';
+import { STATUS_LABEL, occupantsAt, PRESENT } from '../data/occupants';
+import { $, formatRatio, isPointName, keepFocus, the, type Page } from './page';
 
 const switchEl = $('system-switch');
 const noteEl = $('system-note');
@@ -91,13 +92,56 @@ function renderPanel() {
     dist.textContent = `${formatKm(p.distanceKm)} from ${the(p.distanceFrom)}.`;
     const why = document.createElement('p');
     why.textContent = describeStability(p);
-    detailEl.append(h, tag, where, dist, why);
+    detailEl.append(h, tag, where, dist, why, occupantSection(p.name));
   }
 
   scaleEl.textContent =
     layout.stretch > 1.01
       ? `Schematic view. L1 and L2 are really so close to ${the(sys.secondary.name)} that their distances from it are stretched ×${Math.round(layout.stretch)} here so you can see them. Body sizes are not to scale.`
       : 'Schematic view: distances are to scale, body sizes are not.';
+}
+
+/** Special notes for points with nothing there. */
+const EMPTY_NOTE: Partial<Record<`${SystemId}/${PointName}`, string>> = {
+  'sun-earth/L3':
+    "Nothing has been sent here: L3 is always behind the Sun, so a spacecraft there couldn't talk to Earth. Stories of a hidden 'Counter-Earth' at L3 are fiction; a planet there would have been spotted, and its pull would show on the other planets.",
+};
+
+function occupantSection(point: PointName): HTMLElement {
+  const sec = document.createElement('section');
+  sec.className = 'occupants';
+  const h = document.createElement('h4');
+  h.textContent = 'What is there now';
+  sec.append(h);
+  const all = occupantsAt(current, point);
+  const now = all.filter((o) => PRESENT.has(o.status) || o.status === 'natural');
+  if (now.length) {
+    const ul = document.createElement('ul');
+    for (const o of now) {
+      const li = document.createElement('li');
+      const name = document.createElement('strong');
+      name.textContent = o.name;
+      li.append(name, ` (${o.agency.filter((a) => a !== '—').join(', ') || 'natural'})`);
+      if (o.status !== 'operational' && o.status !== 'natural') li.append(` · ${STATUS_LABEL[o.status]}`);
+      li.append(document.createElement('br'), o.purpose);
+      ul.append(li);
+    }
+    sec.append(ul);
+  } else {
+    const p = document.createElement('p');
+    p.textContent = EMPTY_NOTE[`${current}/${point}`] ?? 'No spacecraft are working here now.';
+    sec.append(p);
+  }
+  const others = all.length - now.length;
+  const link = document.createElement('a');
+  link.href = `#now/${current}/${point}`;
+  link.textContent = all.length
+    ? `Details and sources${others ? `, plus ${others} past, planned or nearby` : ''} →`
+    : 'See all points in the directory →';
+  const p = document.createElement('p');
+  p.append(link);
+  sec.append(p);
+  return sec;
 }
 
 function selectSystem(id: SystemId) {
@@ -141,5 +185,9 @@ export const explorePage: Page = {
     token++;
     view?.dispose();
     view = null;
+  },
+  params([system, point]) {
+    if (system && system in SYSTEMS && system !== current) selectSystem(system as SystemId);
+    if (isPointName(point) && point !== selected) selectPoint(point);
   },
 };

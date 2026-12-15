@@ -28,10 +28,17 @@
   - Halo-orbit tests (§9): Phase 4.
   - Keyboard control of the 3D camera (every lesson and point control is a keyboard-usable button already): Phase 5.
   - True-scale vs. schematic toggle (§4, §7): Phase 4, alongside the halo-orbit viewer.
-  - The collapsed "go deeper" layer with equations and numbers (§1): Phases 3–4, as each topic gets one.
+  - The collapsed "go deeper" layer with equations and numbers (§1): Phase 4, as each topic gets one.
   - The 2D views were only checked in Chromium (the browser pane). Check them in Safari and Firefox in Phase 5.
   - Labels overlap around the small body on narrow screens: Phase 5.
   - Testing the "done when" goal (a non-expert can explain why L4/L5 are stable) needs a real person to try the lesson.
+- **Phase 3 (roster and directory): done, 15 Dec 2026.**
+  - `src/data/occupants.json` holds the verified roster (see §5). Tests check every entry is complete and sourced, with valid values and dates in order.
+  - The "Who's there now" page (`#now`) can be filtered by what's there now, coming soon or past, by system, point and agency. Each card gives the purpose, agency, orbit, dates, notes, the source link and when its status was checked.
+  - Each point's panel in Explore lists what is there now and links to the directory. `#explore/<system>/<point>` and `#now/<system>/<point>` links open a specific point.
+  - The 3D and 2D Explore views show spacecraft working at a point as dots circling it, with a count on its label ("L1 · 7"). Trojan asteroids appear as a cloud of specks along the orbit.
+  - 26 tests passing.
+  - **Refresh due:** about March 2027 (quarterly), or sooner after a launch, arrival or retirement. Remember PLATO's launch.
 
 ## 1. Purpose and audience
 
@@ -86,7 +93,7 @@ An interactive web app that teaches:
 
 ### Data model
 
-All occupants live in one curated file, `data/occupants.json`:
+All occupants live in one curated file, `src/data/occupants.json` (typed in `src/data/occupants.ts`):
 
 ```json
 {
@@ -99,21 +106,29 @@ All occupants live in one curated file, `data/occupants.json`:
   "status": "operational",
   "launched": "2021-12-25",
   "arrived": "2022-01-24",
+  "ended": null,
+  "kind": "spacecraft",
   "purpose": "Infrared astronomy",
   "notes": "",
   "source_url": "https://science.nasa.gov/mission/webb/",
-  "verified_on": "2026-12-14"
+  "confidence": "confirmed",
+  "verified_on": "2026-12-15"
 }
 ```
 
 **`status` values:**
 
 - `operational`
+- `commissioning`: arrived, still being checked out
 - `en-route`
-- `retired-in-place`: still there but switched off
+- `retired`: no longer used; may still be near the point
 - `departed`: moved off the point at end of mission
 - `planned`
+- `cancelled`: stopped or paused before launch
 - `near-but-not-at`: for craft often *described* as being at a point but actually in a different orbit
+- `natural`: asteroids and other natural objects
+
+`kind` is `spacecraft` or `natural`. `confidence` is `confirmed` (a recent source states the status) or `likely` (last known status, not fully confirmed); the app labels `likely` entries.
 
 **`orbit_type` values:** `halo`, `lissajous`, `quasi-halo`, `NRHO`, `tadpole`, `horseshoe` or `other`.
 
@@ -127,42 +142,24 @@ No feed says "what's at L2". JPL Horizons gives *positions* (useful for animatin
 2. Update `status` and `verified_on`.
 3. Bump the roster date.
 
-### Draft roster: to verify at build
+### Roster
 
-I checked the items marked ✔ with a quick web search on 14 Dec 2026. Everything else is from background knowledge and must be confirmed against the agency page before it goes in the app.
+The roster lives in `src/data/occupants.json`: 31 entries, each with a source link. On 15 Dec 2026 the **current status** of every entry was checked against agency pages, NOAA notices, Wikipedia and news reports. Launch and arrival dates and orbit types were cross-checked against Wikipedia's "List of objects at Lagrange points" and agency pages where those gave them; a few still rest on general knowledge. Entries whose status is not fully confirmed are marked `"confidence": "likely"` and labelled "last known status" in the app: ACE, DSCOVR, Carruthers, Queqiao and Gateway.
 
-**Sun–Earth L1** (about 1.5 million km sunward): solar and space-weather monitors
+Not listed, because their status could not be confirmed: the Chang'e 5 and Chang'e 6 orbiters (both visited Sun–Earth Lagrange points), Chang'e 5-T1, THEMIS/ARTEMIS and EQUULEUS (Earth–Moon L2). Worth checking at the next refresh.
 
-- ✔ **IMAP** (NASA): arrived about 10 Jan 2026.
-- ✔ **SOLAR-1** (NOAA, formerly SWFO-L1): final insertion about 23 Jan 2026, operational June 2026.
-- **Carruthers Geocorona Observatory** (NASA): launched with IMAP. Its arrival is not yet confirmed.
-- SOHO (ESA/NASA), ACE, Wind (NASA), DSCOVR (NASA/NOAA), Aditya-L1 (ISRO): all long-running. Confirm that each is still operating.
+Changes from the first draft, found when checking:
+- **DSCOVR** is retired from NOAA service. NOAA ended its support on 30 June 2026 (NWS notice SCN 26-66) after SOLAR-1 took over. Unresolved: whether it was switched off or moved away from L1.
+- **ACE**: NOAA's formal support also ended on 30 June 2026, but its data still feed NOAA's solar-wind display as a backup.
+- **Lunar Gateway** was "paused" by NASA in March 2026. News reports say that in December 2026 Congress let NASA move its funds to other Artemis work. Unresolved: it is "paused", not formally cancelled, so it is listed as paused/cancelled.
+- **CAPSTONE**: NASA's mission ended in June 2026. Advanced Space still flies it in the NRHO.
+- **Carruthers** is at L1 and began science in spring 2026.
+- **Spektr-RG** has had its operations extended by five years. Only ART-XC works (eROSITA has been in safe mode since 2022).
+- **PLATO** slipped to about April 2027. **Ariel** is planned for 2029 and **Vigil** for 2031.
+- **Chang'e-7** (its relay is in lunar orbit, not at a Lagrange point) had not launched as of these checks, so it is not listed.
+- **Jupiter Trojans**: about 9,700 known at L4 and 5,900 at L5 (February 2026).
 
-**Sun–Earth L2** (about 1.5 million km anti-sunward): cold, dark and stable for telescopes
-
-- ✔ **Nancy Grace Roman Space Telescope** (NASA): launched 30 Aug 2026, arrived in quasi-halo orbit 8 Dec 2026.
-- **JWST** (NASA/ESA/CSA) and **Euclid** (ESA): operational.
-- ✔ **Gaia** (ESA): `departed`. It was moved off L2 into a heliocentric retirement orbit on 27 Mar 2025.
-- **Spektr-RG** (Russia/Germany): status unclear. Verify.
-- Historical entries with status `departed` or `retired`: WMAP, Planck, Herschel.
-- `planned`: PLATO (ESA) and ARIEL (ESA). Check the current launch dates.
-
-**Sun–Earth L3:** nothing there. Explain why: it is permanently hidden behind the Sun, so there is no communication. Debunk the "Counter-Earth" myth.
-
-**Sun–Earth L4/L5:**
-
-- Natural: Earth Trojans 2010 TK7 and 2020 XL5 (L4).
-- Visitors: STEREO-A and STEREO-B passed through L4 and L5, but did not stay.
-- `planned`: ESA **Vigil** to L5, for space weather. Check its launch date.
-
-**Earth–Moon L1/L2:**
-
-- **Queqiao-1** (CNSA): halo orbit around Earth–Moon L2 since 2018. Confirm that it is still active.
-- **Queqiao-2**: `near-but-not-at`. It is in an elliptical lunar orbit, not at L2.
-- **CAPSTONE** (NASA): in an NRHO, an orbit from the L2 halo family. Confirm its status.
-- **Gateway**: planned for an L2 NRHO. One source describes it as cancelled. **Verify with NASA before including it.**
-
-**Sun–Jupiter L4/L5:** more than 10,000 known Trojan asteroids. The **Lucy** mission flies by them in 2027–2033.
+Status values: `operational`, `commissioning`, `en-route`, `retired`, `departed`, `planned`, `cancelled`, `near-but-not-at`, `natural`. These replace the first list in the data model above: `retired-in-place` became `retired`, and `commissioning`, `cancelled` and `natural` were added.
 
 ## 6. "Getting there" and "Staying there" content
 
