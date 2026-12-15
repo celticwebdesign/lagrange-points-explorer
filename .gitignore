@@ -5,3 +5,6 @@ test-results/
 playwright-report/
 tests/e2e/report/
 tests/lighthouse/report/
+
+# Local Netlify folder
+.netlify
