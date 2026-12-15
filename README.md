@@ -86,3 +86,7 @@ netlify deploy --prod --build
 ## Built with
 
 [Vite](https://vite.dev), [TypeScript](https://www.typescriptlang.org) and [Three.js](https://threejs.org). There are no other runtime dependencies.
+
+## Licence
+
+The code is released under the [MIT licence](LICENSE). Mission facts and figures come from the sources linked in the app; those pages keep their own terms.
