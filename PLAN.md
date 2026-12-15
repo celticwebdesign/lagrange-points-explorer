@@ -25,10 +25,10 @@
   - Keyboard focus stays on a button after pressing it, even though the panel redraws.
   - 20 tests passing.
 - **Moved to later phases:**
-  - Halo-orbit tests (§9): Phase 4.
+  - Halo-orbit tests (§9): done in Phase 4.
   - Keyboard control of the 3D camera (every lesson and point control is a keyboard-usable button already): Phase 5.
-  - True-scale vs. schematic toggle (§4, §7): Phase 4, alongside the halo-orbit viewer.
-  - The collapsed "go deeper" layer with equations and numbers (§1): Phase 4, as each topic gets one.
+  - True-scale vs. schematic toggle (§4, §7): done in Phase 4 ("Show true distances" in Explore; the orbit viewer is always at true scale).
+  - The collapsed "go deeper" layer (§1): done for the five "Getting and staying there" steps in Phase 4. The lesson (`#learn`) and Explore panels still have none: Phase 5.
   - The 2D views were only checked in Chromium (the browser pane). Check them in Safari and Firefox in Phase 5.
   - Labels overlap around the small body on narrow screens: Phase 5.
   - Testing the "done when" goal (a non-expert can explain why L4/L5 are stable) needs a real person to try the lesson.
@@ -39,6 +39,26 @@
   - The 3D and 2D Explore views show spacecraft working at a point as dots circling it, with a count on its label ("L1 · 7"). Trojan asteroids appear as a cloud of specks along the orbit.
   - 26 tests passing.
   - **Refresh due:** about March 2027 (quarterly), or sooner after a launch, arrival or retirement. Remember PLATO's launch.
+- **Phase 4 (getting and staying there): done, 15 Dec 2026.**
+  - The "Getting and staying there" page (`#orbits`) has five steps, each with a plain caption, a live status line and a sourced "Go deeper" panel:
+    1. Circling, not sitting: a Sun–Earth L1 halo seen from Earth, with the Sun's disc and DSCOVR's 4° solar exclusion zone.
+    2. Three kinds of orbit: halo (Sun–Earth L2), Lissajous and NRHO (Earth–Moon L2).
+    3. Getting there: a coasting route from Earth onto the L2 halo.
+    4. Staying there: the same small random pushes, with and without correction burns.
+    5. The end of a mission: a 1 m/s push sends the craft away for good.
+  - Camera buttons (From Earth, From the side, From above) in both 3D and 2D. The 2D canvas has a km scale bar.
+  - **The orbits are real physics:**
+    - Starting states come from JPL's Three-Body Periodic Orbits API, stored in `src/data/orbits.json` with their query URLs. They are integrated with JPL's own mass ratios, which differ slightly from the app's, using a new adaptive integrator (`src/physics/integrate.ts`).
+    - The way in is the orbit's stable manifold, found by integrating backwards from points 200 km off the orbit.
+    - Station-keeping aims each burn to be back on the reference orbit 21 days later (`src/physics/orbits.ts`).
+    - **Approximations, stated on the page:** the Lissajous path is the linearised solution, with illustrative sizes. The station-keeping pushes are 6 cm/s every 21 days, sized so corrections cost about 1 m/s a year like ACE and WIND. Uncorrected, this simple model takes about 10 months to lose the orbit, longer than the under-180-days figure the page cites; the page says why.
+  - Mission figures in the captions and panels link to pages fetched on 15 Dec 2026 (NASA, STScI, ESA, NOAA and NTRS papers). The app's own computed numbers (orbit sizes, transfer time, simulated burns) are labelled as such, and the Sun's apparent size is worked out on the page.
+  - Explore has a "Show true distances" switch for Sun–Earth and Sun–Jupiter.
+  - 36 tests passing, including: each catalogue orbit closes after one period; Sun–Earth halo periods are about six months; the computed way in starts just above Earth; corrections keep the craft within 100 km while no corrections lose it.
+  - **Not done:**
+    - No computed transfer to the Earth–Moon NRHO. CAPSTONE's four-month ballistic lunar transfer is only described in text.
+    - On phones, the four-link nav wraps onto three lines: Phase 5.
+    - With true distances on for Sun–Earth, the L1 and L2 markers sit on top of Earth, so they're hard to tap in the view. The point buttons in the panel still work: Phase 5.
 
 ## 1. Purpose and audience
 

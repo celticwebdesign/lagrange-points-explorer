@@ -41,13 +41,14 @@ export interface Layout {
   stretch: number;
 }
 
-export function buildLayout(sys: SystemDef): Layout {
+/** `trueScale`: draw every distance at true scale, with no stretch. */
+export function buildLayout(sys: SystemDef, trueScale = false): Layout {
   const { mu } = sys;
   const pts = lagrangePoints(mu);
   const primary = primaryPosition(mu);
   const secondary = secondaryPosition(mu);
   const gap = Math.min(secondary[0] - pts.L1[0], pts.L2[0] - secondary[0]);
-  const stretch = gap < MIN_VISIBLE_GAP ? MIN_VISIBLE_GAP / gap : 1;
+  const stretch = !trueScale && gap < MIN_VISIBLE_GAP ? MIN_VISIBLE_GAP / gap : 1;
   const stableTriangle = triangularPointsStable(mu);
 
   const points: PointInfo[] = (Object.keys(pts) as PointName[]).map((name) => {

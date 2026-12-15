@@ -1,0 +1,50 @@
+{
+  "source": "NASA/JPL Three-Body Periodic Orbits API, version 1.0",
+  "source_url": "https://ssd-api.jpl.nasa.gov/doc/periodic_orbits.html",
+  "fetched_on": "2026-12-15",
+  "note": "Initial states copied digit for digit from the API, in its normalised units (rotating frame, distance between the bodies = 1, period of the bodies = 2π). Each orbit must be integrated with the API's own mass ratio, not the app's, or it will not close.",
+  "orbits": [
+    {
+      "id": "se-l1-halo",
+      "system": "sun-earth",
+      "point": "L1",
+      "family": "halo",
+      "mass_ratio": 3.0542e-6,
+      "lunit_km": 149597870.7,
+      "tunit_s": 5022635.34820215,
+      "state": [9.8884892122406021e-01, -1.4802672101410626e-25, 1.8784174220997994e-03, 6.9051293748444930e-16, 9.3857229180701780e-03, -5.4443780987789481e-16],
+      "period": 3.0574792503908244,
+      "jacobi": 3.00081199813142,
+      "stability": 803.178336208818,
+      "api_url": "https://ssd-api.jpl.nasa.gov/periodic_orbits.api?sys=sun-earth&family=halo&libr=1&branch=N&periodmin=176.5&periodmax=177.9&periodunits=d"
+    },
+    {
+      "id": "se-l2-halo",
+      "system": "sun-earth",
+      "point": "L2",
+      "family": "halo",
+      "mass_ratio": 3.0542e-6,
+      "lunit_km": 149597870.7,
+      "tunit_s": 5022635.34820215,
+      "state": [1.0112227848125532e+00, 2.7012135618893262e-23, 2.4914534730877944e-03, -1.1180717676371637e-15, -9.8179469596230539e-03, -9.8816801210332800e-16],
+      "period": 3.0965086450824337,
+      "jacobi": 3.00079185976653,
+      "stability": 721.821579515453,
+      "api_url": "https://ssd-api.jpl.nasa.gov/periodic_orbits.api?sys=sun-earth&family=halo&libr=2&branch=N&periodmin=180&periodmax=180.4&periodunits=d"
+    },
+    {
+      "id": "em-l2-nrho",
+      "system": "earth-moon",
+      "point": "L2",
+      "family": "NRHO",
+      "mass_ratio": 1.215058560962404e-2,
+      "lunit_km": 389703.264829278,
+      "tunit_s": 382981.289129055,
+      "state": [1.0194950346315226e+00, 3.4209708781485795e-27, -1.8029589057453502e-01, -2.2337225578411069e-13, -9.7686278348609420e-02, -3.6100546516460557e-12],
+      "period": 1.4777635110415546,
+      "jacobi": 3.04908456998101,
+      "stability": 1.25039869582603,
+      "api_url": "https://ssd-api.jpl.nasa.gov/periodic_orbits.api?sys=earth-moon&family=halo&libr=2&branch=S&periodmin=6.4&periodmax=6.7&periodunits=d"
+    }
+  ]
+}

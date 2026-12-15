@@ -171,3 +171,16 @@ main { position: relative; flex: 1; min-height: 0; display: flex; }
   .doc-page { display: block; overflow: visible; }
   .occupant-grid { grid-template-columns: 1fr; }
 }
+
+/* Orbits page */
+.orbit-2d { display: block; }
+.label.hint { color: var(--muted); background: none; }
+.label.ring { color: #ff8a65; background: none; font-size: 0.75rem; }
+.deeper { margin: 0.75rem 0; border: 1px solid var(--line); border-radius: 10px; padding: 0.4rem 0.8rem; }
+.deeper summary { cursor: pointer; font-weight: 600; padding: 0.35rem 0; min-height: 44px; display: flex; align-items: center; }
+.deeper summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.deeper p, .deeper li { line-height: 1.5; font-size: 0.92rem; }
+.deeper ul { padding-left: 1.1rem; }
+.deeper .sources { font-size: 0.85rem; color: var(--muted); }
+.deeper code { font-size: 0.88em; }
+.scale-toggle { display: block; margin-top: 0.5rem; }

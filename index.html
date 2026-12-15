@@ -13,6 +13,7 @@
       <nav aria-label="Sections" class="sections">
         <a href="#explore" data-page="explore">Explore</a>
         <a href="#learn" data-page="learn">What is a Lagrange point?</a>
+        <a href="#orbits" data-page="orbits">Getting and staying there</a>
         <a href="#now" data-page="now">Who's there now</a>
       </nav>
       <button type="button" id="view-toggle" class="view-toggle" aria-pressed="false">2D view</button>
@@ -28,7 +29,7 @@
           <h2 class="visually-hidden">The five points</h2>
           <ul class="point-list" id="point-list"></ul>
           <section class="point-detail" id="point-detail" hidden></section>
-          <p class="scale-note" id="scale-note"></p>
+          <div class="scale-note" id="scale-note"></div>
         </aside>
       </section>
 
@@ -43,6 +44,22 @@
           <div class="step-nav">
             <button type="button" id="step-prev">← Back</button>
             <button type="button" id="step-next" class="primary">Next →</button>
+          </div>
+        </aside>
+      </section>
+
+      <section class="page" id="page-orbits" aria-labelledby="orb-step-title" hidden>
+        <div class="viewport" id="orbits-viewport" aria-hidden="true"></div>
+        <aside class="panel lesson">
+          <p class="step-count" id="orb-step-count"></p>
+          <h1 id="orb-step-title"></h1>
+          <div class="step-body" id="orb-step-body"></div>
+          <div class="step-controls" id="orb-step-controls"></div>
+          <p class="sim-status" id="orb-status" role="status" aria-live="polite"></p>
+          <details class="deeper" id="orb-deeper"></details>
+          <div class="step-nav">
+            <button type="button" id="orb-prev">← Back</button>
+            <button type="button" id="orb-next" class="primary">Next →</button>
           </div>
         </aside>
       </section>

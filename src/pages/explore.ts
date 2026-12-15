@@ -16,6 +16,7 @@ const viewportEl = $('explore-viewport');
 const panelEl = switchEl.closest('aside')!;
 
 let current: SystemId = 'sun-earth';
+let trueScale = false;
 let layout: Layout = buildLayout(SYSTEMS[current]);
 let selected: PointName | null = null;
 let view: OverviewView | null = null;
@@ -95,10 +96,35 @@ function renderPanel() {
     detailEl.append(h, tag, where, dist, why, occupantSection(p.name));
   }
 
-  scaleEl.textContent =
-    layout.stretch > 1.01
-      ? `Schematic view. L1 and L2 are really so close to ${the(sys.secondary.name)} that their distances from it are stretched ×${Math.round(layout.stretch)} here so you can see them. Body sizes are not to scale.`
-      : 'Schematic view: distances are to scale, body sizes are not.';
+  const stretched = buildLayout(sys).stretch > 1.01;
+  const note = document.createElement('span');
+  note.textContent = !stretched
+    ? 'Schematic view: distances are to scale, body sizes are not.'
+    : trueScale
+      ? `True distances: L1 and L2 really are this close to ${the(sys.secondary.name)}, about ${pctOfWay(sys)}% of the way to ${the(sys.primary.name)}. Body sizes are not to scale.`
+      : `Schematic view. L1 and L2 are really so close to ${the(sys.secondary.name)} that their distances from it are stretched ×${Math.round(layout.stretch)} here so you can see them. Body sizes are not to scale.`;
+  scaleEl.replaceChildren(note);
+  if (stretched) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'scale-toggle';
+    b.textContent = 'Show true distances';
+    b.setAttribute('aria-pressed', String(trueScale));
+    b.addEventListener('click', () => {
+      trueScale = !trueScale;
+      layout = buildLayout(SYSTEMS[current], trueScale);
+      keepFocus(panelEl, renderPanel);
+      view?.show(SYSTEMS[current], layout);
+      view?.focus(selected);
+    });
+    scaleEl.append(' ', b);
+  }
+}
+
+/** How far L2 is from the secondary, as a percentage of the distance between the two bodies. */
+function pctOfWay(sys: (typeof SYSTEMS)[SystemId]): number {
+  const l2 = buildLayout(sys, true).points.find((p) => p.name === 'L2')!;
+  return Math.round((l2.distanceKm / sys.distanceKm) * 100);
 }
 
 /** Special notes for points with nothing there. */
@@ -147,7 +173,7 @@ function occupantSection(point: PointName): HTMLElement {
 function selectSystem(id: SystemId) {
   current = id;
   selected = null;
-  layout = buildLayout(SYSTEMS[id]);
+  layout = buildLayout(SYSTEMS[id], trueScale);
   keepFocus(panelEl, () => {
     renderSwitch();
     renderPanel();

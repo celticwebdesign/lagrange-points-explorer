@@ -1,12 +1,14 @@
 import { explorePage } from './pages/explore';
 import { learnPage } from './pages/learn';
 import { nowPage } from './pages/now';
+import { orbitsPage } from './pages/orbits';
 import { $, type Page } from './pages/page';
 import { initialViewMode, saveViewMode, webglAvailable, type ViewMode } from './viewmode';
 
 const PAGES: Record<string, { page: Page; el: HTMLElement; title: string }> = {
   explore: { page: explorePage, el: $('page-explore'), title: 'Explore' },
   learn: { page: learnPage, el: $('page-learn'), title: 'What is a Lagrange point?' },
+  orbits: { page: orbitsPage, el: $('page-orbits'), title: 'Getting and staying there' },
   now: { page: nowPage, el: $('page-now'), title: "Who's there now" },
 };
 

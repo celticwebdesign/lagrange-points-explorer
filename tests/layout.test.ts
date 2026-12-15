@@ -22,4 +22,11 @@ describe('schematic layout', () => {
       }
     }
   });
+
+  it('the true-scale option turns the stretch off', () => {
+    const l = buildLayout(SYSTEMS['sun-earth'], true);
+    expect(l.stretch).toBe(1);
+    const l2 = l.points.find((p) => p.name === 'L2')!;
+    expect(l2.display).toEqual(l2.physics);
+  });
 });
