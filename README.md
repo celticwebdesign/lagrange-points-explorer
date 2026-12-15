@@ -77,7 +77,7 @@ The roster in `src/data/occupants.json` is curated by hand, not pulled live, so 
 
 ## Deploying
 
-The site is hosted on Netlify (`netlify.toml`). To deploy from a linked checkout:
+The site is hosted on Netlify (settings in `netlify.toml`). Every push to `main` is built and deployed automatically. To deploy by hand from a linked checkout:
 
 ```bash
 netlify deploy --prod --build
