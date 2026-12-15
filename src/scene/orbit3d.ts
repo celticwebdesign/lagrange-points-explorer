@@ -6,7 +6,7 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import type { Vec3 } from '../physics/cr3bp';
 import { frameOf, moverAt, reducedMotion } from './mover';
-import { disposeGroup, fitDistance, makeLabel, makeStars } from './three-common';
+import { disposeGroup, fitDistance, keyboardCamera, makeLabel, makeStars } from './three-common';
 import type { OrbitCam, OrbitSceneSpec, OrbitView } from './types';
 
 /** Scene size of the framed box's half-width. */
@@ -200,6 +200,7 @@ export function createOrbit3D(container: HTMLElement): OrbitView {
   const ro = new ResizeObserver(resize);
   ro.observe(container);
   resize();
+  const unKey = keyboardCamera(container, camera, controls, () => setCamera(cam, true), () => (flying = false));
 
   renderer.setAnimationLoop(() => {
     if (spec?.mover && moverMesh && moverLine) {
@@ -230,6 +231,7 @@ export function createOrbit3D(container: HTMLElement): OrbitView {
     onTick: (cb) => (tickCb = cb),
     replay,
     dispose() {
+      unKey();
       renderer.setAnimationLoop(null);
       ro.disconnect();
       controls.dispose();

@@ -11,7 +11,7 @@ import {
 } from '../physics/cr3bp';
 import { displayHeight, heightAt, heightColor, landscapeScale, type LandscapeScale } from '../sim/landscape';
 import { simTime, type ParticleSim } from '../sim/particles';
-import { SCALE, disposeGroup, fitDistance, makeLabel, makeStars, toScene } from './three-common';
+import { SCALE, disposeGroup, fitDistance, makeLabel, makeStars, toScene, keyboardCamera } from './three-common';
 import type { Frame, LessonView } from './types';
 
 /** Height of the landscape (scene units) from floor to hilltop. */
@@ -229,6 +229,7 @@ export function createLesson3D(container: HTMLElement, sim: ParticleSim): Lesson
   ro.observe(container);
   rebuild();
   frameCamera();
+  const unKey = keyboardCamera(container, camera, controls, frameCamera);
 
   let last = performance.now();
   renderer.setAnimationLoop((now: number) => {
@@ -261,6 +262,7 @@ export function createLesson3D(container: HTMLElement, sim: ParticleSim): Lesson
       frameCamera();
     },
     dispose() {
+      unKey();
       renderer.setAnimationLoop(null);
       ro.disconnect();
       controls.dispose();

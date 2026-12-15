@@ -6,6 +6,7 @@ import type { OverviewView } from '../scene/types';
 import type { ViewMode } from '../viewmode';
 import { STATUS_LABEL, occupantsAt, PRESENT } from '../data/occupants';
 import { $, formatRatio, isPointName, keepFocus, the, type Page } from './page';
+import { cite } from './sources';
 
 const switchEl = $('system-switch');
 const noteEl = $('system-note');
@@ -93,7 +94,7 @@ function renderPanel() {
     dist.textContent = `${formatKm(p.distanceKm)} from ${the(p.distanceFrom)}.`;
     const why = document.createElement('p');
     why.textContent = describeStability(p);
-    detailEl.append(h, tag, where, dist, why, occupantSection(p.name));
+    detailEl.append(h, tag, where, dist, why, occupantSection(p.name), deeper(p));
   }
 
   const stretched = buildLayout(sys).stretch > 1.01;
@@ -125,6 +126,36 @@ function renderPanel() {
 function pctOfWay(sys: (typeof SYSTEMS)[SystemId]): number {
   const l2 = buildLayout(sys, true).points.find((p) => p.name === 'L2')!;
   return Math.round((l2.distanceKm / sys.distanceKm) * 100);
+}
+
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** "Go deeper": where the point sits in the app's units, and the standard approximation for it. */
+function deeper(p: PointInfo): HTMLElement {
+  const sys = SYSTEMS[current];
+  const mu = sys.mu;
+  const d = document.createElement('details');
+  d.className = 'deeper';
+  const items: string[] = [
+    `In the rotating frame (distance between the bodies = 1), ${p.name} sits at x = ${p.physics[0].toFixed(6)}, y = ${p.physics[1].toFixed(6)}. ${cap(the(sys.primary.name))} is at x = ${(-mu).toFixed(6).replace('-', '−')} and ${the(sys.secondary.name)} at x = ${(1 - mu).toFixed(6)}.`,
+  ];
+  if (p.name === 'L1' || p.name === 'L2') {
+    const hill = Math.cbrt(mu / 3) * sys.distanceKm;
+    items.push(
+      `A quick estimate for L1 and L2 is r ≈ R ∛(μ/3), where R is the distance between the bodies. Here that gives ${formatKm(hill)}; the exact value, found numerically, is ${formatKm(p.distanceKm)}.`,
+    );
+  } else if (p.name === 'L3') {
+    items.push(`L3 sits just a little closer to ${the(sys.primary.name)} than ${the(sys.secondary.name)} is: about R(1 − 7μ/12) away, where R is the distance between the bodies. Measured from the centre of mass it is a little further out, about R(1 + 5μ/12).`);
+  } else {
+    items.push(`L4 and L5 make equilateral triangles with the two bodies, 60° ahead of and behind ${the(sys.secondary.name)}. They are stable when μ(1 − μ) &lt; 1/27, the Routh criterion. Here μ = ${mu.toExponential(3)}.`);
+  }
+  items.push(
+    p.shape === 'saddle'
+      ? 'Shape of the landscape here: a saddle (curves up one way, down the other), so the point is unstable.'
+      : 'Shape of the landscape here: a hilltop. It is the Coriolis effect, not the shape, that makes it stable.',
+  );
+  d.innerHTML = `<summary>Go deeper</summary><ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul><p class="sources">${cite('wikiLagrange')} · ${cite('constants')}</p>`;
+  return d;
 }
 
 /** Special notes for points with nothing there. */

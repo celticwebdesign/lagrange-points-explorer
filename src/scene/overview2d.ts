@@ -85,7 +85,10 @@ export function createOverview2D(container: HTMLElement): OverviewView {
       }
       g.append(el('circle', { class: 'hit', cx: x, cy: y, r: 9 }));
       g.append(el('circle', { class: 'dot', cx: x, cy: y, r: 2.5 }));
-      g.append(el('text', { class: 'pt-label', x, y: y - 7 }, now > 0 ? `${p.name} · ${now}` : p.name));
+      // L1 and L2 labels hang outwards, away from the small body between them.
+      const side: Record<string, string | number> =
+        p.name === 'L1' ? { style: 'text-anchor: end', x: x - 3 } : p.name === 'L2' ? { style: 'text-anchor: start', x: x + 3 } : { x };
+      g.append(el('text', { class: 'pt-label', ...side, y: y - 7 }, now > 0 ? `${p.name} · ${now}` : p.name));
       g.addEventListener('click', () => pickCb?.(p.name));
       svg.append(g);
       groups.set(p.name, g);

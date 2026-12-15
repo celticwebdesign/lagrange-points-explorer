@@ -1,3 +1,7 @@
 node_modules
 dist
 .DS_Store
+test-results/
+playwright-report/
+tests/e2e/report/
+tests/lighthouse/report/

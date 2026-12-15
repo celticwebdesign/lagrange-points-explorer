@@ -17,7 +17,7 @@ const MAX_STEP = 0.002;
 const MAX_TRAIL = 3000;
 const MAX_PARTICLES = 8;
 const ESCAPE_RADIUS = 2.5;
-const DRIFT_DISTANCE = 0.3;
+export const DRIFT_DISTANCE = 0.3;
 /** Collision radii in normalised units (roughly the drawn body sizes). */
 const PRIMARY_RADIUS = 0.06;
 const SECONDARY_RADIUS = 0.02;

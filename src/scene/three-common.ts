@@ -51,3 +51,57 @@ export function disposeGroup(root: THREE.Object3D) {
     else mat?.dispose();
   });
 }
+
+/**
+ * Keyboard camera control for a focusable stage: arrow keys turn the view
+ * around its centre, + and - zoom, 0 resets. Returns a function that removes
+ * the listener.
+ */
+export function keyboardCamera(
+  el: HTMLElement,
+  camera: THREE.PerspectiveCamera,
+  controls: { target: THREE.Vector3; update(): void },
+  reset: () => void,
+  onMove?: () => void,
+): () => void {
+  const STEP = THREE.MathUtils.degToRad(10);
+  const onKey = (e: KeyboardEvent) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const offset = camera.position.clone().sub(controls.target);
+    const s = new THREE.Spherical().setFromVector3(offset);
+    switch (e.key) {
+      case 'ArrowLeft':
+        s.theta -= STEP;
+        break;
+      case 'ArrowRight':
+        s.theta += STEP;
+        break;
+      case 'ArrowUp':
+        s.phi = Math.max(0.05, s.phi - STEP);
+        break;
+      case 'ArrowDown':
+        s.phi = Math.min(Math.PI - 0.05, s.phi + STEP);
+        break;
+      case '+':
+      case '=':
+        s.radius *= 0.85;
+        break;
+      case '-':
+      case '_':
+        s.radius /= 0.85;
+        break;
+      case '0':
+        e.preventDefault();
+        reset();
+        return;
+      default:
+        return;
+    }
+    e.preventDefault();
+    onMove?.();
+    camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s));
+    controls.update();
+  };
+  el.addEventListener('keydown', onKey);
+  return () => el.removeEventListener('keydown', onKey);
+}

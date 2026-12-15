@@ -26,11 +26,11 @@
   - 20 tests passing.
 - **Moved to later phases:**
   - Halo-orbit tests (§9): done in Phase 4.
-  - Keyboard control of the 3D camera (every lesson and point control is a keyboard-usable button already): Phase 5.
+  - Keyboard control of the 3D camera: done in Phase 5.
   - True-scale vs. schematic toggle (§4, §7): done in Phase 4 ("Show true distances" in Explore; the orbit viewer is always at true scale).
-  - The collapsed "go deeper" layer (§1): done for the five "Getting and staying there" steps in Phase 4. The lesson (`#learn`) and Explore panels still have none: Phase 5.
-  - The 2D views were only checked in Chromium (the browser pane). Check them in Safari and Firefox in Phase 5.
-  - Labels overlap around the small body on narrow screens: Phase 5.
+  - The collapsed "go deeper" layer (§1): done for "Getting and staying there" in Phase 4, and for the lesson and Explore in Phase 5.
+  - The 2D views were only checked in Chromium: done in Phase 5. The suite passes in Firefox and WebKit, and screenshots of the 2D views match Chromium.
+  - Labels overlap around the small body on narrow screens: fixed in Phase 5.
   - Testing the "done when" goal (a non-expert can explain why L4/L5 are stable) needs a real person to try the lesson.
 - **Phase 3 (roster and directory): done, 15 Dec 2026.**
   - `src/data/occupants.json` holds the verified roster (see §5). Tests check every entry is complete and sourced, with valid values and dates in order.
@@ -57,8 +57,26 @@
   - 36 tests passing, including: each catalogue orbit closes after one period; Sun–Earth halo periods are about six months; the computed way in starts just above Earth; corrections keep the craft within 100 km while no corrections lose it.
   - **Not done:**
     - No computed transfer to the Earth–Moon NRHO. CAPSTONE's four-month ballistic lunar transfer is only described in text.
-    - On phones, the four-link nav wraps onto three lines: Phase 5.
-    - With true distances on for Sun–Earth, the L1 and L2 markers sit on top of Earth, so they're hard to tap in the view. The point buttons in the panel still work: Phase 5.
+    - On phones, the four-link nav wraps onto three lines: fixed in Phase 5.
+    - With true distances on for Sun–Earth, the L1 and L2 markers sit on top of Earth, so they're hard to tap in the view: improved in Phase 5: their labels now hang outwards, so they no longer overlap in 3D or 2D. In 2D at phone width the tap areas are still small; the point buttons in the panel are the dependable way to pick them.
+- **Phase 5 (polish): done, 15 Dec 2026, apart from the checks listed under "Not done".**
+  - **Glossary and sources** (`#glossary`): 20 terms in plain language, then every source behind the site, gathered automatically from the roster, the orbit panels and a short list of physics references (`src/pages/sources.ts`).
+  - **"Go deeper"** panels on all six lesson steps (the equations behind each animation) and on every Explore point (its position in the app's units, the standard estimate next to the exact value, and why it is or isn't stable). Numbers come from the app's own physics code.
+  - **Keyboard and screen readers:** each stage is a labelled picture. In 3D it can be focused: arrow keys turn the view, + and − zoom, 0 resets (`keyboardCamera` in `src/scene/three-common.ts`). 2D stages stay out of the tab order.
+  - **Phones:** the header fits on two rows, with short menu names (Explore, Basics, Orbits, Now, Glossary). The short names are also used up to 1180 px wide, so the header stays on one row on laptops. The L1 and L2 labels hang outwards so they don't pile onto the small body, and the 3D view leaves room for them on small stages.
+  - **Roster refresh, 15 Dec 2026:** a source-by-source check of all 31 entries. Fixed: WMAP (science ended 20 Aug 2010, left L2 on 8 Sep 2010; the old 28 Oct date was unsupported), Lucy (flyby 11 Aug 2027 US time), 2010 TK7 (named 706765 Ushas on 30 Nov 2026), 2020 XL5 (about 1 km, leaves L4 in about 4,000 years), Aditya-L1 (dropped an out-of-date line about proposals). Notes for ACE, Wind, Webb, Spektr-RG, SOLAR-1, CAPSTONE, Gateway and PLATO cut back to what their one cited page says. Better sources for ACE, DSCOVR, Wind, IMAP, Gaia, WMAP, Vigil, CAPSTONE and Gateway. Each changed source was re-read directly (not only through a summary) on 15 Dec 2026.
+  - **Browser test suite** (Playwright 1.66, axe 4.13, Lighthouse 12.8, chosen to run on Node 20), against the built site on port 4179:
+    - `npm run test:e2e`: every page in 3D and 2D loads without console errors; 2D appears without WebGL and with reduced motion; no Three.js code loads in 2D mode or on the text pages; keyboard walks through Explore, the lesson and the orbit steps; the 3D stages take focus, and in Explore the camera is shown to turn, zoom and reset (checked by hand in the lesson and orbit views); axe finds no WCAG 2.2 AA problems on any page, with a point selected, and on every lesson and orbit step with "Go deeper" open. Desktop and phone (Pixel 7) Chromium: 65 checks pass.
+    - `npm run test:lighthouse`: each page, desktop and phone. Measured 100 for accessibility, best practices and SEO everywhere, performance 96–100. Floors: 100, 100, 100 and 90.
+    - `npm run test:e2e:all` adds Firefox, desktop Safari (WebKit) and an iPhone: all pass. WebKit is Safari's engine, not Safari itself, so a check on a real iPhone is still worthwhile.
+  - Added a favicon and robots.txt.
+  - 36 unit tests passing.
+  - **Not done (needs a person or a device):**
+    - Smoothness on a real mid-range phone (§9 Mobile).
+    - A by-hand check of colour contrast inside the drawings (canvas and WebGL, which axe can't see) and of small touch targets (the 2D point markers, "Source" links).
+    - The Phase 2 goal: a non-expert using the lesson.
+    - LISA Pathfinder's source gives its switch-off but not its arrival date; ESA's arrival page would cover it, but each entry has one source.
+    - Some sources could only be read through a summarising fetch tool. Spot-check the roster by hand at the next refresh (about March 2027).
 
 ## 1. Purpose and audience
 

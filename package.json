@@ -11,13 +11,21 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:all": "E2E_ALL_BROWSERS=1 playwright test",
+    "test:e2e:report": "playwright show-report tests/e2e/report",
+    "test:lighthouse": "playwright test --config playwright.lighthouse.config.ts"
   },
   "dependencies": {
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@playwright/test": "^1.66.0",
     "@types/three": "^0.187.0",
+    "chrome-launcher": "^1.2.3",
+    "lighthouse": "^12.8.2",
     "typescript": "^5.9.3",
     "vite": "^8.4.3",
     "vitest": "^4.1.12"

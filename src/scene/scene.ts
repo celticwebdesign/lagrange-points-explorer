@@ -5,7 +5,7 @@ import { occupantsAt, spacecraftNow } from '../data/occupants';
 import type { PointName } from '../physics/cr3bp';
 import type { SystemDef } from '../physics/systems';
 import type { Layout } from './layout';
-import { SCALE, disposeGroup, fitDistance, makeStars, toScene } from './three-common';
+import { SCALE, disposeGroup, fitDistance, keyboardCamera, makeStars, toScene } from './three-common';
 import type { OverviewView } from './types';
 
 export function createScene(container: HTMLElement): OverviewView {
@@ -28,7 +28,10 @@ export function createScene(container: HTMLElement): OverviewView {
   const home = new THREE.Vector3();
   function updateHome() {
     // Fits whichever field of view is narrower, so the system fits on phones too.
-    home.copy(VIEW_DIR).multiplyScalar(fitDistance(camera, FIT_RADIUS));
+    // Labels keep their pixel size, so on a narrow stage they take up more of
+    // the width: leave extra room on small stages for the L2 label at the edge.
+    const room = container.clientWidth < 600 ? 1.25 : 1;
+    home.copy(VIEW_DIR).multiplyScalar(fitDistance(camera, FIT_RADIUS * room));
   }
   updateHome();
   camera.position.copy(home);
@@ -57,6 +60,7 @@ export function createScene(container: HTMLElement): OverviewView {
   const goalCamera = home.clone();
   let animating = false;
   let selectedNone = true;
+  let focused: PointName | null = null;
 
   function show(sys: SystemDef, layout: Layout) {
     disposeGroup(systemGroup);
@@ -143,6 +147,11 @@ export function createScene(container: HTMLElement): OverviewView {
       el.addEventListener('click', () => pickCb?.(p.name));
       const label = new CSS2DObject(el);
       label.position.set(0, 0.35, 0);
+      // L1 and L2 sit either side of the small body, often very close to it:
+      // hang their labels outwards (L1 to the left, L2 to the right) so they
+      // don't pile up on the body's own label.
+      if (p.name === 'L1') label.center.set(1.1, 0.5);
+      if (p.name === 'L2') label.center.set(-0.1, 0.5);
       marker.add(label);
 
       pointMeshes.set(p.name, marker);
@@ -203,6 +212,7 @@ export function createScene(container: HTMLElement): OverviewView {
   }
 
   function focus(name: PointName | null) {
+    focused = name;
     selectedNone = name === null;
     for (const [n, el] of pointLabels) el.classList.toggle('active', n === name);
     const obj = name ? pointMeshes.get(name) : null;
@@ -243,6 +253,7 @@ export function createScene(container: HTMLElement): OverviewView {
   labels.domElement.addEventListener('pointerup', onUp);
   // A manual drag cancels any camera fly-to.
   controls.addEventListener('start', () => (animating = false));
+  const unKey = keyboardCamera(container, camera, controls, () => focus(focused), () => (animating = false));
 
   function resize() {
     const w = container.clientWidth;
@@ -281,6 +292,7 @@ export function createScene(container: HTMLElement): OverviewView {
     focus,
     onPick: (cb) => (pickCb = cb),
     dispose() {
+      unKey();
       renderer.setAnimationLoop(null);
       ro.disconnect();
       controls.dispose();

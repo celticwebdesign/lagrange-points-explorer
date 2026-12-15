@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Lagrange Points Explorer</title>
     <meta name="description" content="An interactive guide to the Lagrange points: what they are, what is there now, and how spacecraft get there and stay there." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
@@ -12,16 +13,17 @@
       <p class="brand"><a href="#explore">Lagrange Points Explorer</a></p>
       <nav aria-label="Sections" class="sections">
         <a href="#explore" data-page="explore">Explore</a>
-        <a href="#learn" data-page="learn">What is a Lagrange point?</a>
-        <a href="#orbits" data-page="orbits">Getting and staying there</a>
-        <a href="#now" data-page="now">Who's there now</a>
+        <a href="#learn" data-page="learn"><span class="long">What is a Lagrange point?</span><span class="short">Basics</span></a>
+        <a href="#orbits" data-page="orbits"><span class="long">Getting and staying there</span><span class="short">Orbits</span></a>
+        <a href="#now" data-page="now"><span class="long">Who's there now</span><span class="short">Now</span></a>
+        <a href="#glossary" data-page="glossary">Glossary</a>
       </nav>
       <button type="button" id="view-toggle" class="view-toggle" aria-pressed="false">2D view</button>
     </header>
 
     <main>
       <section class="page" id="page-explore" aria-labelledby="explore-heading" hidden>
-        <div class="viewport" id="explore-viewport" aria-hidden="true"></div>
+        <div class="viewport" id="explore-viewport" data-label="Picture of the chosen system: the two bodies, their orbit and the five Lagrange points. The panel lists the same points."></div>
         <aside class="panel" aria-live="polite">
           <h1 id="explore-heading" class="visually-hidden">Explore the Lagrange points</h1>
           <div class="system-switch" id="system-switch" role="group" aria-label="Choose a system"></div>
@@ -34,13 +36,14 @@
       </section>
 
       <section class="page" id="page-learn" aria-labelledby="step-title" hidden>
-        <div class="viewport" id="learn-viewport" aria-hidden="true"></div>
+        <div class="viewport" id="learn-viewport" data-label="Simulation for this lesson step. The status line in the panel describes what the particles do."></div>
         <aside class="panel lesson">
           <p class="step-count" id="step-count"></p>
           <h1 id="step-title"></h1>
           <div class="step-body" id="step-body"></div>
           <div class="step-controls" id="step-controls"></div>
           <p class="sim-status" id="sim-status" role="status" aria-live="polite"></p>
+          <details class="deeper" id="learn-deeper"><summary>Go deeper</summary><div></div></details>
           <div class="step-nav">
             <button type="button" id="step-prev">← Back</button>
             <button type="button" id="step-next" class="primary">Next →</button>
@@ -49,7 +52,7 @@
       </section>
 
       <section class="page" id="page-orbits" aria-labelledby="orb-step-title" hidden>
-        <div class="viewport" id="orbits-viewport" aria-hidden="true"></div>
+        <div class="viewport" id="orbits-viewport" data-label="Animation of the orbit for this step. The status line in the panel describes it in words."></div>
         <aside class="panel lesson">
           <p class="step-count" id="orb-step-count"></p>
           <h1 id="orb-step-title"></h1>
@@ -74,6 +77,20 @@
           <form class="filters" id="now-filters" aria-label="Filter the list"></form>
           <p class="now-count" id="now-count" role="status"></p>
           <div id="now-results"></div>
+        </div>
+      </section>
+
+      <section class="page doc-page" id="page-glossary" aria-labelledby="glossary-heading" hidden>
+        <div class="doc">
+          <h1 id="glossary-heading">Glossary and sources</h1>
+          <p class="lede">The words this site uses, in plain language, and every source behind its facts and figures.</p>
+          <h2>Glossary</h2>
+          <dl class="glossary" id="glossary-list"></dl>
+          <h2 id="sources">Sources</h2>
+          <p>
+            The physics is computed in your browser from standard constants. Facts about missions come from the pages below, which were checked on the date shown.
+          </p>
+          <div id="glossary-sources"></div>
         </div>
       </section>
     </main>

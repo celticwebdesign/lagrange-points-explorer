@@ -2,12 +2,10 @@ import { MASS_RATIO_ROUTH, muFromMassRatio, triangularPointsStable, type PointNa
 import { ParticleSim, type Particle, type ParticleEvent } from '../sim/particles';
 import type { Frame, LessonView } from '../scene/types';
 import type { ViewMode } from '../viewmode';
+import { LEARN_DEEPER } from './learn-deeper';
+import { DEFAULT_RATIO, RATIO_MAX, RATIO_MIN } from './learn-config';
 import { $, keepFocus, type Page } from './page';
 
-/** The lesson's default system: the big body is about 100× the small one. */
-const DEFAULT_RATIO = 99;
-const RATIO_MIN = 5;
-const RATIO_MAX = 1100;
 
 type Control = 'frame' | 'release' | 'coriolis' | 'mass' | 'quiz';
 
@@ -125,6 +123,7 @@ const viewportEl = $('learn-viewport');
 const countEl = $('step-count');
 const titleEl = $('step-title');
 const bodyEl = $('step-body');
+const deeperEl = $<HTMLDetailsElement>('learn-deeper');
 const controlsEl = $('step-controls');
 const statusEl = $('sim-status');
 const prevBtn = $<HTMLButtonElement>('step-prev');
@@ -329,6 +328,8 @@ function goTo(i: number) {
   countEl.textContent = `Step ${stepIndex + 1} of ${STEPS.length}`;
   titleEl.textContent = step.title;
   bodyEl.innerHTML = step.body;
+  deeperEl.querySelector('div')!.innerHTML = LEARN_DEEPER[stepIndex] ?? '';
+  deeperEl.open = false;
   statusEl.textContent = '';
   prevBtn.disabled = stepIndex === 0;
   nextBtn.disabled = stepIndex === STEPS.length - 1;
